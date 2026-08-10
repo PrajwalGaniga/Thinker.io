@@ -1,26 +1,10 @@
 .splitLayout {
   display: flex;
   min-height: 100vh;
-  width: 100vw;
-  background-color: var(--background);
-}
-
-.authVisual {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .authVisual {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--foreground);
-    position: relative;
-    overflow: hidden;
-    padding: var(--space-6);
-  }
+  width: 100%;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
 }
 
 .formContainer {
@@ -28,79 +12,246 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-6);
+  padding: var(--space-5);
+  background-color: var(--paper);
+  position: relative;
+  z-index: 2;
+}
+
+.authVisual {
+  display: none; /* hidden on mobile */
+  position: relative;
+  overflow: hidden;
+}
+
+/* Desktop layout */
+@media (min-width: 900px) {
+  .splitLayout {
+    flex-direction: row;
+  }
+
+  .formContainer {
+    flex: 0 0 500px; /* Fixed width for the form side on large screens */
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.05);
+  }
+
+  .authVisual {
+    display: block;
+    flex: 1;
+    background-image: url('../assets/japanese-night-bg.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+}
+
+/* Background treatment overlay */
+.visualOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    135deg,
+    rgba(23, 26, 24, 0.6) 0%,
+    rgba(27, 36, 48, 0.8) 100%
+  );
+  backdrop-filter: blur(2px);
 }
 
 .formWrapper {
   width: 100%;
-  max-width: 400px;
-}
-
-.header {
-  text-align: center;
-  margin-bottom: var(--space-8);
+  max-width: 380px;
 }
 
 .logo {
-  width: 48px;
-  height: 48px;
-  background-color: var(--primary);
-  border-radius: var(--radius-md);
-  margin: 0 auto var(--space-4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--primary-foreground);
-  font-family: var(--font-pixel);
-  font-size: 24px;
-  font-weight: bold;
+  display: block;
+  width: 140px;
+  margin-bottom: var(--space-6);
 }
 
 .title {
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--foreground);
-  margin-bottom: var(--space-2);
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 var(--space-2) 0;
+  line-height: 1.1;
 }
 
 .subtitle {
-  color: var(--border-strong);
-  font-size: 14px;
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  margin: 0 0 var(--space-8) 0;
+  font-weight: 400;
 }
 
-.glassPanel {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-xl);
-  padding: var(--space-6);
-  text-align: center;
-  color: var(--background);
+/* Custom form elements for auth */
+.inputGroup {
+  margin-bottom: var(--space-5);
 }
 
-.glassPanel h2 {
-  font-size: 24px;
+.label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-soft);
   margin-bottom: var(--space-2);
 }
 
-.glassPanel p {
-  opacity: 0.8;
-  font-size: 14px;
+.input {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--ink);
+  transition: all var(--transition-normal);
+}
+
+.input::placeholder {
+  color: var(--text-placeholder);
+}
+
+.input:focus, .input:focus-visible {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--sakura);
+  box-shadow: 0 0 0 3px var(--sakura-soft);
+}
+
+/* Options row (Remember me, Forgot password) */
+.optionsRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+  font-size: 0.9rem;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkboxLabel input[type="checkbox"] {
+  accent-color: var(--ink);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.forgotLink {
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.forgotLink:hover {
+  color: var(--ink);
+}
+
+/* Custom Auth Button */
+.authButton {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--ink);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.authButton:hover {
+  background-color: var(--ink-soft);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.authButton:active {
+  transform: translateY(0);
+}
+
+.authButton:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .footerText {
+  margin-top: var(--space-8);
   text-align: center;
-  margin-top: var(--space-6);
-  font-size: 14px;
-  color: var(--border-strong);
+  font-size: 0.95rem;
+  color: var(--text-secondary);
 }
 
 .footerLink {
-  color: var(--foreground);
-  font-weight: 600;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition-fast);
+  margin-left: var(--space-1);
 }
 
 .footerLink:hover {
-  text-decoration: underline;
+  border-color: var(--ink);
+}
+
+.errorMessage {
+  color: var(--danger);
+  font-size: 0.9rem;
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  background: var(--danger-muted);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(153, 74, 74, 0.2);
+}
+
+/* Mobile full screen background */
+@media (max-width: 899px) {
+  .splitLayout {
+    background-image: url('../assets/japanese-night-bg.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    position: relative;
+  }
+  
+  .splitLayout::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, rgba(245, 240, 230, 0.95) 0%, rgba(245, 240, 230, 0.85) 100%);
+    backdrop-filter: blur(10px);
+    z-index: 1;
+  }
+  
+  .formContainer {
+    background-color: transparent;
+  }
+  
+  .formWrapper {
+    background: var(--paper);
+    padding: var(--space-6) var(--space-5);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    border: 1px solid rgba(255,255,255,0.4);
+  }
 }

@@ -41,8 +41,8 @@ const Sidebar = () => {
     <aside className={styles.sidebar}>
       {/* Brand */}
       <Link to={homeLink} className={styles.brand}>
-        <div className={styles.logo}>T</div>
-        <span className={styles.brandName}>Thinker.io</span>
+        <img src="/src/assets/logo.png" alt="Thinker.io" className={styles.logo} style={{ width: '28px', height: '28px', objectFit: 'contain', background: 'transparent', border: 'none', color: 'transparent', display: 'block' }} />
+        <span className={styles.brandName} style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 600 }}>Thinker.io</span>
       </Link>
 
       {/* Navigation */}

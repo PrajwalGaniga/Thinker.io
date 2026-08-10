@@ -1,55 +1,79 @@
 :root {
-  /* Brand Colors */
-  --background: #f7f8f6;
-  --foreground: #171918;
+  /* ========================================================= */
+  /* NEW BRAND IDENTITY: Japanese Night / Sakura               */
+  /* ========================================================= */
+  
+  /* Deep Ink & Navy Tones */
+  --ink: #171A18;
+  --ink-soft: #2C302E;
+  
+  /* Forest & Navy Accents */
+  --forest: #1A2E26;
+  --navy: #1B2430;
 
-  --surface: #ffffff;
-  --surface-muted: #f1f3f0;
-  --surface-hover: #f9faf8;
+  /* Paper & Ivory Tones (For surfaces) */
+  --paper: #F5F0E6;
+  --paper-dark: #E8E2D6;
+
+  /* Sakura Accents */
+  --sakura: #D98F92;
+  --sakura-soft: #F2D5D6;
+
+  /* ========================================================= */
+  /* MAPPING TO GLOBAL UTILITIES                               */
+  /* ========================================================= */
+
+  /* Structural Colors */
+  --background: var(--paper);
+  --foreground: var(--ink);
+
+  --surface: #ffffff; /* pure white for cards */
+  --surface-muted: var(--paper-dark);
+  --surface-hover: #faf7f2;
 
   /* Borders */
-  --border: #e2e5e1;
-  --border-strong: #b5beb7; /* Darkened from cfd4cf for better contrast when used as borders, though it shouldn't be text */
+  --border: rgba(40,40,40,0.15);
+  --border-strong: rgba(40,40,40,0.30);
 
   /* Text Colors */
-  --text-primary: #171918;
-  --text-secondary: #525854;
-  --text-muted: #6B716D;
-  --text-placeholder: #7A817C;
-  --text-disabled: #9AA09C;
+  --text-primary: var(--ink);
+  --text-secondary: #5E5A52;
+  --text-muted: #827E77;
+  --text-placeholder: #A39E96;
+  --text-disabled: #C2BEB6;
 
   /* Primary Action */
-  --primary: #111111;
-  --primary-hover: #252525;
+  --primary: var(--ink);
+  --primary-hover: var(--ink-soft);
   --primary-foreground: #ffffff;
 
-  /* Accent */
-  --accent: #c7f36b;
-  --accent-foreground: #111111;
-  --accent-hover: #b4df5a;
-  
-  --accent-muted: rgba(199, 243, 107, 0.2);
+  /* Accent (Sakura) */
+  --accent: var(--sakura);
+  --accent-foreground: #ffffff;
+  --accent-hover: #c47d80;
+  --accent-muted: var(--sakura-soft);
 
   /* Semantic */
-  --success: #5f9f52;
-  --success-muted: rgba(95, 159, 82, 0.1);
+  --success: #4A7A59;
+  --success-muted: rgba(74, 122, 89, 0.1);
   --success-foreground: #ffffff;
   
-  --warning: #d99a28;
-  --warning-muted: rgba(217, 154, 40, 0.1);
+  --warning: #C99E5C;
+  --warning-muted: rgba(201, 158, 92, 0.1);
   --warning-foreground: #ffffff;
   
-  --danger: #e45b5b;
-  --danger-muted: rgba(228, 91, 91, 0.1);
+  --danger: #994A4A;
+  --danger-muted: rgba(153, 74, 74, 0.1);
   --danger-foreground: #ffffff;
   
-  --info: #6689d8;
-  --info-muted: rgba(102, 137, 216, 0.1);
+  --info: #5B7494;
+  --info-muted: rgba(91, 116, 148, 0.1);
   --info-foreground: #ffffff;
 
   /* Typography */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-pixel: 'Space Mono', 'Courier New', monospace; /* Fallback until loaded */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-pixel: 'Space Mono', 'Courier New', monospace;
 
   /* Spacing */
   --space-1: 4px;
@@ -62,17 +86,17 @@
   --space-10: 64px;
 
   /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0,0,0,.04);
-  --shadow-md: 0 2px 8px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.02);
-  --shadow-lg: 0 8px 24px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.02);
-  --shadow-xl: 0 16px 48px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+  --shadow-sm: 0 1px 2px rgba(23, 26, 24, .04);
+  --shadow-md: 0 4px 12px rgba(23, 26, 24, .06), 0 1px 3px rgba(23, 26, 24, .03);
+  --shadow-lg: 0 12px 32px rgba(23, 26, 24, .08), 0 4px 12px rgba(23, 26, 24, .04);
+  --shadow-xl: 0 24px 64px rgba(23, 26, 24, .1), 0 8px 24px rgba(23, 26, 24, .06);
   
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);

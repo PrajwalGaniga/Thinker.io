@@ -2,10 +2,8 @@ import React, { useState, useContext, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import styles from './Auth.module.css';
-import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
-import { Card, CardContent } from '../components/ui/Card';
 import { motion } from 'framer-motion';
+import logoUrl from '../assets/logo.png';
 
 const Login = () => {
   const [formData, setFormData] = useState({ email: '', password: '' });
@@ -54,80 +52,88 @@ const Login = () => {
   return (
     <div className={styles.splitLayout}>
       
-      {/* Left side: AI Visual */}
-      <div className={styles.authVisual}>
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          style={{ position: 'relative', zIndex: 2, textAlign: 'center', maxWidth: '400px' }}
-        >
-          <div style={{
-            width: '120px', height: '120px', 
-            borderRadius: '50%', 
-            background: 'radial-gradient(circle at top left, var(--accent), var(--foreground))', 
-            margin: '0 auto 2rem',
-            boxShadow: '0 0 40px rgba(199, 243, 107, 0.2), inset 0 0 20px rgba(255,255,255,0.1)',
-            border: '2px solid rgba(255,255,255,0.1)'
-          }}></div>
-          <div className={styles.glassPanel}>
-            <h2>Next-gen Assessment</h2>
-            <p>Powered by deep analytics and an intuitive UI to elevate your learning experience.</p>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Right side: Login Form */}
+      {/* Left side: Login Form */}
       <div className={styles.formContainer}>
         <motion.div 
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
           className={styles.formWrapper}
         >
-          <div className={styles.header}>
-            <div className={styles.logo}>T</div>
-            <h1 className={styles.title}>Welcome back</h1>
-            <p className={styles.subtitle}>Enter your details to access your dashboard.</p>
-          </div>
+          <motion.img 
+            src={logoUrl} 
+            alt="Thinker.io Logo" 
+            className={styles.logo} 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
+          />
+          
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+          >
+            <h1 className={styles.title}>Welcome back.</h1>
+            <p className={styles.subtitle}>Continue your learning journey.</p>
 
-          <Card>
-            <CardContent style={{ paddingTop: 'var(--space-5)' }}>
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                <Input
+            {error && <div className={styles.errorMessage}>{error}</div>}
+
+            <form onSubmit={handleSubmit}>
+              <div className={styles.inputGroup}>
+                <label className={styles.label}>Email</label>
+                <input
                   type="email"
                   name="email"
-                  placeholder="name@company.com"
+                  className={styles.input}
+                  placeholder="name@example.com"
                   value={formData.email}
                   onChange={handleChange}
-                  error={error && " "}
                   required
                 />
+              </div>
 
-                <Input
+              <div className={styles.inputGroup}>
+                <label className={styles.label}>Password</label>
+                <input
                   type="password"
                   name="password"
+                  className={styles.input}
                   placeholder="••••••••"
                   value={formData.password}
                   onChange={handleChange}
-                  error={error}
                   required
                 />
+              </div>
 
-                <Button type="submit" isLoading={loading} style={{ width: '100%', marginTop: 'var(--space-2)' }}>
-                  Sign in
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+              <div className={styles.optionsRow}>
+                <label className={styles.checkboxLabel}>
+                  <input type="checkbox" />
+                  Remember me
+                </label>
+                <Link to="#" className={styles.forgotLink}>Forgot password?</Link>
+              </div>
 
-          <div className={styles.footerText}>
-            Don't have an account?{' '}
-            <Link to="/register" className={styles.footerLink}>
-              Register here
-            </Link>
-          </div>
+              <button type="submit" className={styles.authButton} disabled={loading}>
+                {loading ? 'SIGNING IN...' : 'SIGN IN'}
+              </button>
+            </form>
+
+            <div className={styles.footerText}>
+              Don't have an account?{' '}
+              <Link to="/register" className={styles.footerLink}>
+                Create one
+              </Link>
+            </div>
+          </motion.div>
         </motion.div>
       </div>
+
+      {/* Right side: Visual (Japanese Night Sakura) */}
+      <div className={styles.authVisual}>
+        <div className={styles.visualOverlay}></div>
+      </div>
+      
     </div>
   );
 };
