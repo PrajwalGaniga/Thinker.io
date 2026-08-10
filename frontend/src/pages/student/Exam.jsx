@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import attemptService from '../../services/attemptService';
-import Loading from '../../components/Loading';
-import styles from '../../styles/global.module.css';
+import { Card, CardContent } from '../../components/ui/Card';
+import { Button } from '../../components/ui/Button';
+import { Badge } from '../../components/ui/Badge';
+import { Modal } from '../../components/ui/Modal';
+import { LoadingState, ErrorState } from '../../components/ui/States';
 
 import ExamFullscreenGuard from '../../components/ExamFullscreenGuard';
 import ExamIntegrityMonitor from '../../components/ExamIntegrityMonitor';
@@ -10,6 +13,8 @@ import MalpracticeWarning from '../../components/MalpracticeWarning';
 import AutoSubmitModal from '../../components/AutoSubmitModal';
 import AdminRestartModal from '../../components/AdminRestartModal';
 import QuestionLockBadge from '../../components/QuestionLockBadge';
+
+import { MdArrowBack, MdArrowForward, MdCheckCircle, MdWarning, MdTimer } from 'react-icons/md';
 
 const Exam = () => {
   const { attemptId } = useParams();
@@ -163,13 +168,13 @@ const Exam = () => {
         strikeNumber: response.strike_number,
         maxStrikes: response.max_strikes
       });
-      setExamActive(false); // pause exam interaction until acknowledged
+      setExamActive(false); 
     }
   };
 
-  if (loading) return <Loading />;
-  if (error && !attempt) return <div className={styles.pageContainer}><div className={styles.alertError}>{error}</div></div>;
-  if (!questions.length) return <div className={styles.pageContainer}>No questions found for this exam.</div>;
+  if (loading) return <LoadingState />;
+  if (error && !attempt) return <div style={{ padding: 'var(--space-8)' }}><ErrorState description={error} /></div>;
+  if (!questions.length) return <div style={{ padding: 'var(--space-8)' }}><ErrorState description="No questions found for this exam." /></div>;
 
   const currentQ = questions[currentIndex];
   const totalAnswered = Object.keys(answers).length;
@@ -207,7 +212,7 @@ const Exam = () => {
   }
 
   return (
-    <div style={{ maxWidth: '960px', margin: '0 auto', padding: '1.5rem' }}>
+    <div style={{ maxWidth: '1000px', margin: '0 auto', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
       <ExamIntegrityMonitor 
         attemptId={attemptId}
         currentQuestionId={currentQ?.id}
@@ -229,286 +234,243 @@ const Exam = () => {
 
       {/* Premium Exam Header */}
       <div style={{
-        background: 'var(--dark-ui)',
-        borderRadius: 'var(--radius-card)',
-        padding: '1rem 1.5rem',
-        marginBottom: '1.25rem',
+        background: 'var(--foreground)',
+        borderRadius: 'var(--radius-lg)',
+        padding: 'var(--space-4) var(--space-6)',
         display: 'flex',
         justifyContent: 'space-between',
-        alignItems: 'center'
+        alignItems: 'center',
+        color: 'var(--background)'
       }}>
         <div>
-          <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '2px' }}>Quiz</div>
-          <div style={{ color: '#fff', fontWeight: 700, fontSize: '0.95rem' }}>{attempt.quiz_id}</div>
+          <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Quiz ID</div>
+          <div style={{ fontWeight: 700, fontSize: '14px' }}><Badge variant="pixel" style={{ color: 'var(--foreground)', backgroundColor: 'var(--accent)' }}>{attempt.quiz_id}</Badge></div>
         </div>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '2px' }}>Answered</div>
-          <div style={{ color: '#fff', fontWeight: 700, fontSize: '0.95rem' }}>{totalAnswered} / {questions.length}</div>
+          <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Answered</div>
+          <div style={{ fontWeight: 700, fontSize: '16px' }}>{totalAnswered} / {questions.length}</div>
         </div>
-        <div style={{ textAlign: 'right' }}>
-          <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '2px' }}>Time Left</div>
-          <div style={{ 
-            color: timeLeft <= 60 ? '#f87171' : timeLeft <= 300 ? '#fbbf24' : '#6BE0AE', 
-            fontWeight: 800, 
-            fontSize: '1.3rem',
-            fontVariantNumeric: 'tabular-nums',
-            letterSpacing: '-0.02em'
-          }}>
-            {formatTime(timeLeft)}
+        <div style={{ textAlign: 'right', display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+          <MdTimer size={24} style={{ color: timeLeft <= 60 ? 'var(--danger)' : timeLeft <= 300 ? 'var(--warning)' : 'var(--accent)' }} />
+          <div>
+            <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Time Left</div>
+            <div style={{ 
+              color: timeLeft <= 60 ? 'var(--danger)' : timeLeft <= 300 ? 'var(--warning)' : 'var(--accent)', 
+              fontWeight: 800, 
+              fontSize: '20px',
+              fontVariantNumeric: 'tabular-nums',
+              letterSpacing: '-0.02em',
+              lineHeight: 1
+            }}>
+              {formatTime(timeLeft)}
+            </div>
           </div>
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap-reverse' }}>
+      <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap-reverse', alignItems: 'flex-start' }}>
         
         {/* Main Question Area */}
         <div style={{ flex: '1 1 520px' }}>
-          <div className={styles.card} style={{ minHeight: '420px', display: 'flex', flexDirection: 'column', padding: '1.75rem' }}>
-            
-            {error && <div className={styles.alertError}>{error}</div>}
-            {lockedQuestions[currentQ.id] && <QuestionLockBadge />}
-            
-            {/* Question Meta */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Question {currentIndex + 1} of {questions.length}
-              </span>
-              <span style={{
-                padding: '3px 10px',
-                borderRadius: 'var(--radius-pill)',
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                background: 'var(--accent-bg)',
-                color: 'var(--accent)'
-              }}>
-                {currentQ.marks} {currentQ.marks === 1 ? 'mark' : 'marks'}
-              </span>
-            </div>
-
-            {/* Question Text */}
-            <div style={{ fontSize: '1.05rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '1.75rem', lineHeight: 1.7 }}>
-              {currentQ.question_text}
-            </div>
-
-            {/* Options */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', flex: 1 }}>
-              {['A', 'B', 'C', 'D'].map(opt => {
-                const isSelected = answers[currentQ.id] === opt;
-                const isLocked = lockedQuestions[currentQ.id];
-                return (
-                  <div 
-                    key={opt}
-                    onClick={() => handleSelectAnswer(currentQ.id, opt)}
-                    style={{
-                      padding: '0.9rem 1.25rem',
-                      border: `1.5px solid ${isSelected ? 'var(--dark-ui)' : 'var(--border-hover)'}`,
-                      borderRadius: 'var(--radius-md)',
-                      background: isSelected ? 'var(--dark-ui)' : 'var(--surface)',
-                      cursor: isLocked ? 'not-allowed' : 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '1rem',
-                      transition: 'all var(--transition)',
-                      opacity: isLocked && !isSelected ? 0.5 : 1
-                    }}
-                  >
-                    <div style={{ 
-                      width: '22px', height: '22px', minWidth: '22px',
-                      borderRadius: '50%', 
-                      border: `2px solid ${isSelected ? 'rgba(255,255,255,0.6)' : 'var(--border-hover)'}`,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      background: isSelected ? 'rgba(255,255,255,0.15)' : 'transparent'
-                    }}>
-                      {isSelected && <div style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#fff' }} />}
-                    </div>
-                    <span style={{ fontWeight: 700, fontSize: '0.8rem', color: isSelected ? 'rgba(255,255,255,0.7)' : 'var(--text-muted)', minWidth: '16px' }}>{opt}</span>
-                    <span style={{ fontSize: '0.9rem', color: isSelected ? '#fff' : 'var(--text-primary)', fontWeight: isSelected ? 500 : 400 }}>{currentQ.options[opt]}</span>
-                  </div>
-                );
-              })}
-            </div>
-            
-            {/* Save indicator */}
-            <div style={{ textAlign: 'right', fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.75rem', height: '18px' }}>
-              {isSaving[currentQ.id] ? 'Saving...' : answers[currentQ.id] ? '✓ Saved' : ''}
-            </div>
-
-            {/* Navigation */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border)' }}>
-              <button 
-                className={styles.btnOutline} 
-                onClick={() => setCurrentIndex(prev => Math.max(0, prev - 1))}
-                disabled={currentIndex === 0}
-              >
-                ← Previous
-              </button>
+          <Card style={{ minHeight: '420px', display: 'flex', flexDirection: 'column' }}>
+            <CardContent style={{ padding: 'var(--space-6)', flex: 1, display: 'flex', flexDirection: 'column' }}>
               
-              {currentIndex < questions.length - 1 ? (
-                <button 
-                  className={styles.btn} 
-                  onClick={() => setCurrentIndex(prev => Math.min(questions.length - 1, prev + 1))}
+              {error && <div style={{ color: 'var(--danger)', padding: 'var(--space-3)', backgroundColor: 'var(--danger-muted)', borderRadius: 'var(--radius-md)', marginBottom: 'var(--space-4)', fontSize: '14px' }}>{error}</div>}
+              {lockedQuestions[currentQ.id] && <QuestionLockBadge />}
+              
+              {/* Question Meta */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-6)', paddingBottom: 'var(--space-4)', borderBottom: '1px solid var(--border)' }}>
+                <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  Question {currentIndex + 1} of {questions.length}
+                </span>
+                <Badge variant="default">
+                  {currentQ.marks} {currentQ.marks === 1 ? 'mark' : 'marks'}
+                </Badge>
+              </div>
+
+              {/* Question Text */}
+              <div style={{ fontSize: '18px', fontWeight: 500, color: 'var(--foreground)', marginBottom: 'var(--space-6)', lineHeight: 1.6 }}>
+                {currentQ.question_text}
+              </div>
+
+              {/* Options */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', flex: 1 }}>
+                {['A', 'B', 'C', 'D'].map(opt => {
+                  const isSelected = answers[currentQ.id] === opt;
+                  const isLocked = lockedQuestions[currentQ.id];
+                  return (
+                    <div 
+                      key={opt}
+                      onClick={() => handleSelectAnswer(currentQ.id, opt)}
+                      style={{
+                        padding: 'var(--space-4)',
+                        border: `1px solid ${isSelected ? 'var(--foreground)' : 'var(--border)'}`,
+                        borderRadius: 'var(--radius-md)',
+                        background: isSelected ? 'var(--foreground)' : 'var(--surface-muted)',
+                        cursor: isLocked ? 'not-allowed' : 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 'var(--space-4)',
+                        transition: 'all var(--transition-fast)',
+                        opacity: isLocked && !isSelected ? 0.5 : 1
+                      }}
+                    >
+                      <div style={{ 
+                        width: '24px', height: '24px', minWidth: '24px',
+                        borderRadius: '50%', 
+                        border: `2px solid ${isSelected ? 'rgba(255,255,255,0.6)' : 'var(--border-strong)'}`,
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        background: isSelected ? 'rgba(255,255,255,0.15)' : 'transparent'
+                      }}>
+                        {isSelected && <div style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: 'var(--background)' }} />}
+                      </div>
+                      <span style={{ fontWeight: 700, fontSize: '14px', color: isSelected ? 'rgba(255,255,255,0.7)' : 'var(--border-strong)', minWidth: '16px' }}>{opt}</span>
+                      <span style={{ fontSize: '16px', color: isSelected ? 'var(--background)' : 'var(--foreground)', fontWeight: isSelected ? 500 : 400 }}>{currentQ.options[opt]}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              
+              {/* Save indicator */}
+              <div style={{ textAlign: 'right', fontSize: '12px', color: 'var(--text-muted)', marginTop: 'var(--space-3)', height: '18px' }}>
+                {isSaving[currentQ.id] ? 'Saving...' : answers[currentQ.id] ? '✓ Saved' : ''}
+              </div>
+
+              {/* Navigation */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 'var(--space-6)', paddingTop: 'var(--space-5)', borderTop: '1px solid var(--border)' }}>
+                <Button 
+                  variant="outline"
+                  onClick={() => setCurrentIndex(prev => Math.max(0, prev - 1))}
+                  disabled={currentIndex === 0}
                 >
-                  Next →
-                </button>
-              ) : (
-                <button 
-                  onClick={() => setShowConfirm(true)}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    background: '#059669',
-                    color: '#fff',
-                    border: 'none',
-                    padding: '10px 20px',
-                    borderRadius: 'var(--radius-md)',
-                    fontWeight: 600,
-                    fontSize: '0.875rem',
-                    cursor: 'pointer'
-                  }}
-                >
-                  Finish Exam ✓
-                </button>
-              )}
-            </div>
-          </div>
+                  <MdArrowBack style={{ marginRight: 'var(--space-2)' }} /> Previous
+                </Button>
+                
+                {currentIndex < questions.length - 1 ? (
+                  <Button 
+                    onClick={() => setCurrentIndex(prev => Math.min(questions.length - 1, prev + 1))}
+                  >
+                    Next <MdArrowForward style={{ marginLeft: 'var(--space-2)' }} />
+                  </Button>
+                ) : (
+                  <Button 
+                    variant="primary"
+                    onClick={() => setShowConfirm(true)}
+                    style={{ backgroundColor: 'var(--success)', borderColor: 'var(--success)', color: 'white' }}
+                  >
+                    Finish Exam <MdCheckCircle style={{ marginLeft: 'var(--space-2)' }} />
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Right Sidebar - Navigator */}
-        <div style={{ flex: '0 0 220px' }}>
-          <div className={styles.card} style={{ padding: '1.25rem' }}>
-            <div style={{ marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.5rem' }}>Navigator</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{totalAnswered}</span> of {questions.length} answered
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '0.35rem', marginBottom: '1rem' }}>
-              {questions.map((q, idx) => {
-                const isLocked = lockedQuestions[q.id];
-                const isAnswered = answers[q.id];
-                const isCurrent = currentIndex === idx;
-                
-                let bg, color, border;
-                if (isLocked) {
-                  bg = 'var(--pink-bg)'; color = '#be185d'; border = 'rgba(243,141,182,0.4)';
-                } else if (isCurrent) {
-                  bg = 'var(--dark-ui)'; color = '#fff'; border = 'var(--dark-ui)';
-                } else if (isAnswered) {
-                  bg = 'var(--mint-bg)'; color = '#059669'; border = 'rgba(107,224,174,0.4)';
-                } else {
-                  bg = 'var(--canvas)'; color = 'var(--text-muted)'; border = 'var(--border-hover)';
-                }
-                
-                return (
-                  <div 
-                    key={q.id}
-                    onClick={() => setCurrentIndex(idx)}
-                    style={{
-                      aspectRatio: '1',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderRadius: 'var(--radius-sm)',
-                      fontSize: '0.75rem',
-                      cursor: 'pointer',
-                      fontWeight: isCurrent ? 700 : 500,
-                      background: bg,
-                      color,
-                      border: `1px solid ${border}`,
-                      position: 'relative',
-                      transition: 'all var(--transition)'
-                    }}
-                  >
-                    {idx + 1}
-                    {isLocked && <span style={{ position: 'absolute', top: -4, right: -4, fontSize: '9px' }}>⚠</span>}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Legend */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginBottom: '1rem', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              {[
-                { color: '#059669', bg: 'var(--mint-bg)', label: 'Answered' },
-                { color: 'var(--text-muted)', bg: 'var(--canvas)', label: 'Not answered' },
-                { color: '#be185d', bg: 'var(--pink-bg)', label: 'Locked (malpractice)' },
-              ].map(({ color, bg, label }) => (
-                <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <div style={{ width: 12, height: 12, borderRadius: 3, background: bg, border: `1px solid ${color}33`, flexShrink: 0 }} />
-                  {label}
+        <div style={{ flex: '0 0 280px' }}>
+          <Card>
+            <CardContent style={{ padding: 'var(--space-5)' }}>
+              <div style={{ marginBottom: 'var(--space-4)', paddingBottom: 'var(--space-3)', borderBottom: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 'var(--space-2)' }}>Navigator</div>
+                <div style={{ fontSize: '14px', color: 'var(--foreground)' }}>
+                  <span style={{ fontWeight: 700, fontSize: '18px' }}>{totalAnswered}</span> of {questions.length} answered
                 </div>
-              ))}
-            </div>
+              </div>
 
-            <button 
-              onClick={() => setShowConfirm(true)}
-              style={{
-                width: '100%',
-                background: '#EF4444',
-                color: '#fff',
-                border: 'none',
-                padding: '10px',
-                borderRadius: 'var(--radius-md)',
-                fontWeight: 600,
-                fontSize: '0.875rem',
-                cursor: 'pointer',
-                transition: 'opacity var(--transition)'
-              }}
-            >
-              Submit Exam
-            </button>
-          </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 'var(--space-2)', marginBottom: 'var(--space-5)' }}>
+                {questions.map((q, idx) => {
+                  const isLocked = lockedQuestions[q.id];
+                  const isAnswered = answers[q.id];
+                  const isCurrent = currentIndex === idx;
+                  
+                  let bg, color, border;
+                  if (isLocked) {
+                    bg = 'var(--danger-muted)'; color = 'var(--danger)'; border = 'rgba(239, 68, 68, 0.4)';
+                  } else if (isCurrent) {
+                    bg = 'var(--foreground)'; color = 'var(--background)'; border = 'var(--foreground)';
+                  } else if (isAnswered) {
+                    bg = 'var(--success-muted)'; color = 'var(--success)'; border = 'rgba(34, 197, 94, 0.4)';
+                  } else {
+                    bg = 'var(--surface-muted)'; color = 'var(--border-strong)'; border = 'var(--border)';
+                  }
+                  
+                  return (
+                    <div 
+                      key={q.id}
+                      onClick={() => setCurrentIndex(idx)}
+                      style={{
+                        aspectRatio: '1',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: 'var(--radius-sm)',
+                        fontSize: '13px',
+                        cursor: 'pointer',
+                        fontWeight: isCurrent ? 700 : 500,
+                        background: bg,
+                        color,
+                        border: `1px solid ${border}`,
+                        position: 'relative',
+                        transition: 'all var(--transition-fast)'
+                      }}
+                    >
+                      {idx + 1}
+                      {isLocked && <MdWarning style={{ position: 'absolute', top: -6, right: -6, fontSize: '14px', color: 'var(--danger)', backgroundColor: 'var(--background)', borderRadius: '50%' }} />}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Legend */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginBottom: 'var(--space-5)', fontSize: '12px', color: 'var(--text-muted)' }}>
+                {[
+                  { color: 'var(--success)', bg: 'var(--success-muted)', label: 'Answered' },
+                  { color: 'var(--text-muted)', bg: 'var(--surface-muted)', label: 'Not answered' },
+                  { color: 'var(--danger)', bg: 'var(--danger-muted)', label: 'Locked (malpractice)' },
+                ].map(({ color, bg, label }) => (
+                  <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                    <div style={{ width: 14, height: 14, borderRadius: 3, background: bg, border: `1px solid ${color}55`, flexShrink: 0 }} />
+                    {label}
+                  </div>
+                ))}
+              </div>
+
+              <Button 
+                onClick={() => setShowConfirm(true)}
+                variant="primary"
+                style={{ width: '100%', backgroundColor: 'var(--danger)', borderColor: 'var(--danger)', color: 'white' }}
+              >
+                Submit Exam
+              </Button>
+            </CardContent>
+          </Card>
         </div>
 
       </div>
 
-      {/* Confirmation Modal */}
-      {showConfirm && (
-        <div style={{ 
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
-          background: 'rgba(23, 26, 25, 0.6)',
-          backdropFilter: 'blur(4px)',
-          zIndex: 100,
-          display: 'flex', alignItems: 'center', justifyContent: 'center' 
-        }}>
-          <div className={styles.card} style={{ width: '400px', maxWidth: '90%', padding: '2rem' }}>
-            <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>Submit exam?</h2>
-            <p style={{ marginBottom: '1.5rem', color: 'var(--text-secondary)', fontSize: '0.875rem', lineHeight: 1.6 }}>
-              You've answered <strong style={{ color: 'var(--text-primary)' }}>{totalAnswered}</strong> of <strong style={{ color: 'var(--text-primary)' }}>{questions.length}</strong> questions.
-              {totalAnswered < questions.length && ` ${questions.length - totalAnswered} unanswered question(s) will count as wrong.`}{' '}
-              Once submitted, you cannot change your answers.
-            </p>
-            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
-              <button 
-                className={styles.btnOutline} 
-                onClick={() => setShowConfirm(false)}
-                disabled={isSubmitting}
-              >
-                Keep going
-              </button>
-              <button 
-                onClick={handleSubmitExam}
-                disabled={isSubmitting}
-                style={{
-                  background: '#EF4444',
-                  color: '#fff',
-                  border: 'none',
-                  padding: '10px 20px',
-                  borderRadius: 'var(--radius-md)',
-                  fontWeight: 600,
-                  fontSize: '0.875rem',
-                  cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                  opacity: isSubmitting ? 0.7 : 1
-                }}
-              >
-                {isSubmitting ? 'Submitting...' : 'Submit exam'}
-              </button>
-            </div>
-          </div>
+      <Modal 
+        isOpen={showConfirm} 
+        onClose={() => setShowConfirm(false)}
+        title="Submit exam?"
+        description={`You've answered ${totalAnswered} of ${questions.length} questions. ${totalAnswered < questions.length ? `${questions.length - totalAnswered} unanswered question(s) will count as wrong. ` : ''}Once submitted, you cannot change your answers.`}
+      >
+        <div style={{ display: 'flex', gap: 'var(--space-3)', justifyContent: 'flex-end', marginTop: 'var(--space-4)' }}>
+          <Button 
+            variant="outline" 
+            onClick={() => setShowConfirm(false)}
+            disabled={isSubmitting}
+          >
+            Keep going
+          </Button>
+          <Button 
+            onClick={handleSubmitExam}
+            isLoading={isSubmitting}
+            style={{ backgroundColor: 'var(--danger)', borderColor: 'var(--danger)', color: 'white' }}
+          >
+            Submit exam
+          </Button>
         </div>
-      )}
+      </Modal>
     </div>
   );
 };

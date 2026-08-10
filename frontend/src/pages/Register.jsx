@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import authService from '../services/authService';
-import styles from '../styles/global.module.css';
+import styles from './Auth.module.css';
+import { Button } from '../components/ui/Button';
+import { Input } from '../components/ui/Input';
+import { Card, CardContent } from '../components/ui/Card';
+import { motion, AnimatePresence } from 'framer-motion';
+import { MdCheckCircle } from 'react-icons/md';
 
 const Register = () => {
   const [formData, setFormData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
@@ -46,173 +51,112 @@ const Register = () => {
     }
   };
 
-  if (success) {
-    return (
-      <div className={styles.splitLayout}>
-        <div className={styles.authVisual}>
-          <div style={{ position: 'relative', zIndex: 2, textAlign: 'center', maxWidth: '400px' }}>
-            <div style={{
-              width: '120px', height: '120px', 
-              borderRadius: '50%', 
-              background: 'radial-gradient(circle at top left, #6BE0AE, #0F172A)', 
-              margin: '0 auto 2rem',
-              boxShadow: '0 0 40px rgba(107, 224, 174, 0.4), inset 0 0 20px rgba(255,255,255,0.5)',
-              border: '2px solid rgba(255,255,255,0.2)'
-            }}></div>
-            <div className={styles.glassPanel}>
-              <h2 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: '0.5rem' }}>Next-gen Assessment</h2>
-              <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem', lineHeight: 1.5 }}>
-                Powered by deep analytics and an intuitive UI to elevate your learning experience.
-              </p>
-            </div>
-          </div>
-        </div>
-        
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', background: 'var(--canvas)' }}>
-          <div className={styles.card} style={{ maxWidth: '420px', width: '100%', textAlign: 'center', padding: '3rem' }}>
-            <div style={{
-              width: 52, height: 52,
-              background: 'var(--mint-bg)',
-              borderRadius: 'var(--radius-md)',
-              margin: '0 auto 1.5rem',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              border: '1px solid rgba(107, 224, 174, 0.3)'
-            }}>
-              <span style={{ fontSize: '1.5rem' }}>✓</span>
-            </div>
-            <h2 style={{ color: 'var(--text-primary)', marginBottom: '0.5rem', fontSize: '1.25rem', fontWeight: 700 }}>
-              Registration successful!
-            </h2>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Redirecting you to login...</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className={styles.splitLayout}>
       
       {/* Left side: AI Visual */}
       <div className={styles.authVisual}>
-        <div style={{ position: 'relative', zIndex: 2, textAlign: 'center', maxWidth: '400px' }}>
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          style={{ position: 'relative', zIndex: 2, textAlign: 'center', maxWidth: '400px' }}
+        >
           <div style={{
             width: '120px', height: '120px', 
             borderRadius: '50%', 
-            background: 'radial-gradient(circle at top left, #6BE0AE, #0F172A)', 
+            background: 'radial-gradient(circle at top left, var(--accent), var(--foreground))', 
             margin: '0 auto 2rem',
-            boxShadow: '0 0 40px rgba(107, 224, 174, 0.4), inset 0 0 20px rgba(255,255,255,0.5)',
-            border: '2px solid rgba(255,255,255,0.2)'
+            boxShadow: '0 0 40px rgba(199, 243, 107, 0.2), inset 0 0 20px rgba(255,255,255,0.1)',
+            border: '2px solid rgba(255,255,255,0.1)'
           }}></div>
           <div className={styles.glassPanel}>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: '0.5rem' }}>Join Thinker.io</h2>
-            <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem', lineHeight: 1.5 }}>
-              Create your account to start taking exams and tracking your progress.
-            </p>
+            <h2>Join Thinker.io</h2>
+            <p>Create your account to start taking exams and tracking your progress.</p>
           </div>
-        </div>
+        </motion.div>
       </div>
 
-      {/* Right side: Register Form */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', background: 'var(--canvas)' }}>
-        <div style={{ width: '100%', maxWidth: '400px' }}>
-          
-          <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-            <div style={{
-              width: 48,
-              height: 48,
-              background: 'var(--dark-ui)',
-              borderRadius: '12px',
-              margin: '0 auto 1.25rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <span style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 700 }}>T</span>
-            </div>
-            <h1 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>
-              Create your account
-            </h1>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-              Join Thinker.io as a student
-            </p>
-          </div>
+      {/* Right side: Form */}
+      <div className={styles.formContainer}>
+        <AnimatePresence mode="wait">
+          {success ? (
+            <motion.div 
+              key="success"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className={styles.formWrapper}
+              style={{ textAlign: 'center' }}
+            >
+              <MdCheckCircle size={64} style={{ color: 'var(--success)', margin: '0 auto var(--space-4)' }} />
+              <h1 className={styles.title}>Registration successful!</h1>
+              <p className={styles.subtitle}>Redirecting you to login...</p>
+            </motion.div>
+          ) : (
+            <motion.div 
+              key="form"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className={styles.formWrapper}
+            >
+              <div className={styles.header}>
+                <div className={styles.logo}>T</div>
+                <h1 className={styles.title}>Create your account</h1>
+                <p className={styles.subtitle}>Join Thinker.io as a student</p>
+              </div>
 
-          <div className={styles.card} style={{ padding: '2.5rem' }}>
-            {error && <div className={styles.alertError} style={{ marginBottom: '1.5rem', padding: '12px' }}>{error}</div>}
+              <Card>
+                <CardContent style={{ paddingTop: 'var(--space-5)' }}>
+                  <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+                    <Input
+                      type="text"
+                      name="name"
+                      placeholder="Full name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      required
+                    />
+                    <Input
+                      type="email"
+                      name="email"
+                      placeholder="Email address"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                    />
+                    <Input
+                      type="password"
+                      name="password"
+                      placeholder="Password (Min 8 characters)"
+                      value={formData.password}
+                      onChange={handleChange}
+                      required
+                    />
+                    <Input
+                      type="password"
+                      name="confirmPassword"
+                      placeholder="Confirm password"
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                      error={error}
+                      required
+                    />
+                    <Button type="submit" isLoading={isSubmitting} style={{ width: '100%', marginTop: 'var(--space-2)' }}>
+                      Register
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
 
-            <form onSubmit={handleSubmit}>
-              <div className={styles.inputGroup} style={{ marginBottom: '1.5rem' }}>
-                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Full name</label>
-                <input 
-                  type="text" 
-                  name="name"
-                  className={styles.input} 
-                  style={{ padding: '12px 14px', background: '#fff' }}
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Your full name"
-                  required 
-                />
+              <div className={styles.footerText}>
+                Already have an account?{' '}
+                <Link to="/login" className={styles.footerLink}>
+                  Sign in
+                </Link>
               </div>
-              <div className={styles.inputGroup} style={{ marginBottom: '1.5rem' }}>
-                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Email address</label>
-                <input 
-                  type="email" 
-                  name="email"
-                  className={styles.input} 
-                  style={{ padding: '12px 14px', background: '#fff' }}
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="you@example.com"
-                  required 
-                />
-              </div>
-              <div className={styles.inputGroup} style={{ marginBottom: '1.5rem' }}>
-                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Password</label>
-                <input 
-                  type="password" 
-                  name="password"
-                  className={styles.input} 
-                  style={{ padding: '12px 14px', background: '#fff' }}
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="Min 8 characters"
-                  required 
-                />
-              </div>
-              <div className={styles.inputGroup} style={{ marginBottom: '2rem' }}>
-                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Confirm password</label>
-                <input 
-                  type="password" 
-                  name="confirmPassword"
-                  className={styles.input} 
-                  style={{ padding: '12px 14px', background: '#fff' }}
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  placeholder="Repeat password"
-                  required 
-                />
-              </div>
-              <button 
-                type="submit" 
-                className={styles.btn} 
-                style={{ width: '100%', padding: '12px', fontSize: '0.95rem' }}
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? 'Creating Account...' : 'Register'}
-              </button>
-            </form>
-          </div>
-
-          <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            Already have an account?{' '}
-            <Link to="/login" style={{ color: 'var(--text-primary)', fontWeight: 600, textDecoration: 'none' }}>
-              Sign in
-            </Link>
-          </div>
-          
-        </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

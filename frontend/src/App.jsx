@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
+import { Toaster } from 'sonner';
 
 // Pages
 import Login from './pages/Login';
@@ -28,6 +29,7 @@ import StudentReport from './pages/student/StudentReport';
 function App() {
   return (
     <AuthProvider>
+      <Toaster position="top-right" />
       <Routes>
         {/* Unauthenticated / Custom Layout Routes */}
         <Route path="/" element={<Navigate to="/login" replace />} />

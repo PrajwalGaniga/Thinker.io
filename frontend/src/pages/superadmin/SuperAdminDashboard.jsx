@@ -1,7 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import superAdminService from '../../services/superAdminService';
-import Loading from '../../components/Loading';
-import styles from '../../styles/global.module.css';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
+import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
+import { Badge } from '../../components/ui/Badge';
+import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '../../components/ui/Table';
+import { Modal } from '../../components/ui/Modal';
+import { LoadingState, ErrorState, EmptyState } from '../../components/ui/States';
+import { toast } from 'sonner';
+import { MdAdd, MdDelete, MdAdminPanelSettings } from 'react-icons/md';
 
 const SuperAdminDashboard = () => {
   const [admins, setAdmins] = useState([]);
@@ -30,15 +37,15 @@ const SuperAdminDashboard = () => {
   const handleCreateAdmin = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setError('');
     
     try {
       await superAdminService.createAdmin(formData);
       setShowModal(false);
       setFormData({ name: '', email: '', password: '' });
-      fetchAdmins(); // Refresh list
+      fetchAdmins();
+      toast.success('Admin created successfully');
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to create admin.');
+      toast.error(err.response?.data?.detail || 'Failed to create admin.');
     } finally {
       setIsSubmitting(false);
     }
@@ -48,128 +55,113 @@ const SuperAdminDashboard = () => {
     if (window.confirm('Are you sure you want to delete this admin?')) {
       try {
         await superAdminService.deleteAdmin(adminId);
-        fetchAdmins(); // Refresh
+        fetchAdmins();
+        toast.success('Admin deleted successfully');
       } catch (err) {
-        alert('Failed to delete admin.');
+        toast.error('Failed to delete admin.');
       }
     }
   };
 
-  if (loading) return <Loading />;
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState description={error} />;
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)' }}>Super Admin Dashboard</h2>
-        <button className={styles.btn} onClick={() => setShowModal(true)}>
-          + Create New Admin
-        </button>
-      </div>
-
-      {error && <div className={styles.alertError} style={{ marginBottom: '1rem' }}>{error}</div>}
-
-      <div className={styles.card} style={{ padding: 0, overflow: 'hidden' }}>
-        <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--border)' }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>Manage Admins</h3>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div>
+          <h2 style={{ fontSize: '24px', fontWeight: 700, margin: 0 }}>Super Admin Dashboard</h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: '14px', margin: 0, marginTop: 'var(--space-1)' }}>Manage platform administrators</p>
         </div>
-        
-        {admins.length === 0 ? (
-          <div style={{ padding: '3rem', textAlign: 'center' }}>
-            <p style={{ color: 'var(--text-secondary)' }}>No admins created yet.</p>
-          </div>
-        ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead>
-              <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--canvas)' }}>
-                <th style={{ padding: '0.75rem 1.5rem', fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Name</th>
-                <th style={{ padding: '0.75rem 1.5rem', fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Email</th>
-                <th style={{ padding: '0.75rem 1.5rem', fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</th>
-                <th style={{ padding: '0.75rem 1.5rem', fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', textAlign: 'right' }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {admins.map((admin) => (
-                <tr key={admin.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                  <td style={{ padding: '1rem 1.5rem', fontWeight: '500', color: 'var(--text-primary)' }}>{admin.name}</td>
-                  <td style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)' }}>{admin.email}</td>
-                  <td style={{ padding: '1rem 1.5rem' }}>
-                    <span style={{ 
-                      padding: '4px 10px', 
-                      borderRadius: 'var(--radius-pill)', 
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
-                      background: admin.is_active ? 'var(--mint-bg)' : 'var(--pink-bg)',
-                      color: admin.is_active ? '#059669' : '#be185d'
-                    }}>
-                      {admin.is_active ? 'Active' : 'Inactive'}
-                    </span>
-                  </td>
-                  <td style={{ padding: '1rem 1.5rem', textAlign: 'right' }}>
-                    <button 
-                      onClick={() => handleDeleteAdmin(admin.id)}
-                      className={styles.btnOutline}
-                      style={{ color: '#be185d', borderColor: 'rgba(243, 141, 182, 0.4)', padding: '6px 12px', fontSize: '0.8rem' }}
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        <Button onClick={() => setShowModal(true)}>
+          <MdAdd size={18} /> Create New Admin
+        </Button>
       </div>
 
-      {/* Create Admin Modal */}
-      {showModal && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div className={styles.card} style={{ width: '400px', maxWidth: '90%', padding: '2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 600, margin: 0 }}>Create Admin</h3>
-              <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', fontSize: '1.25rem', cursor: 'pointer', color: 'var(--text-muted)' }}>&times;</button>
+      <Card>
+        <CardHeader>
+          <CardTitle>Administrators</CardTitle>
+        </CardHeader>
+        <CardContent style={{ padding: 0 }}>
+          {admins.length === 0 ? (
+            <div style={{ padding: 'var(--space-6)' }}>
+              <EmptyState 
+                title="No admins found" 
+                description="There are currently no admins on the platform." 
+                icon={MdAdminPanelSettings} 
+              />
             </div>
-            
-            <form onSubmit={handleCreateAdmin}>
-              <div className={styles.inputGroup} style={{ marginBottom: '1.25rem' }}>
-                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Admin Name</label>
-                <input 
-                  type="text" 
-                  className={styles.input} 
-                  value={formData.name}
-                  onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  required 
-                />
-              </div>
-              <div className={styles.inputGroup} style={{ marginBottom: '1.25rem' }}>
-                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Email Address</label>
-                <input 
-                  type="email" 
-                  className={styles.input} 
-                  value={formData.email}
-                  onChange={(e) => setFormData({...formData, email: e.target.value})}
-                  required 
-                />
-              </div>
-              <div className={styles.inputGroup} style={{ marginBottom: '2rem' }}>
-                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Password</label>
-                <input 
-                  type="password" 
-                  className={styles.input} 
-                  value={formData.password}
-                  onChange={(e) => setFormData({...formData, password: e.target.value})}
-                  required 
-                />
-              </div>
-              <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
-                <button type="button" className={styles.btnOutline} onClick={() => setShowModal(false)}>Cancel</button>
-                <button type="submit" className={styles.btn} disabled={isSubmitting}>
-                  {isSubmitting ? 'Creating...' : 'Create Admin'}
-                </button>
-              </div>
-            </form>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead style={{ textAlign: 'right' }}>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {admins.map((admin) => (
+                  <TableRow key={admin.id}>
+                    <TableCell style={{ fontWeight: 600 }}>{admin.name}</TableCell>
+                    <TableCell>{admin.email}</TableCell>
+                    <TableCell>
+                      <Badge variant={admin.is_active ? 'success' : 'danger'}>
+                        {admin.is_active ? 'Active' : 'Inactive'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell style={{ textAlign: 'right' }}>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => handleDeleteAdmin(admin.id)}
+                        style={{ color: 'var(--danger)' }}
+                      >
+                        <MdDelete size={16} />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <Modal 
+        isOpen={showModal} 
+        onClose={() => setShowModal(false)}
+        title="Create Admin"
+        description="Add a new administrator to the platform."
+      >
+        <form onSubmit={handleCreateAdmin} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', marginTop: 'var(--space-4)' }}>
+          <Input 
+            label="Admin Name"
+            value={formData.name}
+            onChange={(e) => setFormData({...formData, name: e.target.value})}
+            required 
+          />
+          <Input 
+            label="Email Address"
+            type="email"
+            value={formData.email}
+            onChange={(e) => setFormData({...formData, email: e.target.value})}
+            required 
+          />
+          <Input 
+            label="Password"
+            type="password"
+            value={formData.password}
+            onChange={(e) => setFormData({...formData, password: e.target.value})}
+            required 
+          />
+          <div style={{ display: 'flex', gap: 'var(--space-3)', justifyContent: 'flex-end', marginTop: 'var(--space-2)' }}>
+            <Button type="button" variant="outline" onClick={() => setShowModal(false)}>Cancel</Button>
+            <Button type="submit" isLoading={isSubmitting}>Create Admin</Button>
           </div>
-        </div>
-      )}
+        </form>
+      </Modal>
     </div>
   );
 };

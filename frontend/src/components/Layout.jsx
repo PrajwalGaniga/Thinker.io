@@ -2,7 +2,7 @@ import React from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
-import styles from '../styles/global.module.css';
+import styles from './Layout.module.css';
 
 const Layout = () => {
   return (
@@ -10,7 +10,7 @@ const Layout = () => {
       <Sidebar />
       <div className={styles.mainContent}>
         <Header />
-        <main style={{ flex: 1 }}>
+        <main className={styles.main}>
           <Outlet />
         </main>
       </div>

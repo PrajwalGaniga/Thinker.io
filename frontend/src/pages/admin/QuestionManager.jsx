@@ -1,8 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import quizService from '../../services/quizService';
-import Loading from '../../components/Loading';
-import styles from '../../styles/global.module.css';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
+import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
+import { Select } from '../../components/ui/Select';
+import { Badge } from '../../components/ui/Badge';
+import { LoadingState, ErrorState, EmptyState } from '../../components/ui/States';
+import { FileDropzone } from '../../components/ui/FileDropzone';
+import { toast } from 'sonner';
+import { MdArrowBack, MdAdd, MdUploadFile, MdDownload, MdEdit, MdDelete, MdCheck, MdListAlt, MdLock } from 'react-icons/md';
 
 const QuestionManager = () => {
   const { quizId } = useParams();
@@ -43,6 +50,7 @@ const QuestionManager = () => {
         setQuestions(questionsData);
       } catch (err) {
         setError('Failed to load questions');
+        toast.error('Failed to load questions');
       } finally {
         setLoading(false);
       }
@@ -77,8 +85,9 @@ const QuestionManager = () => {
       try {
         await quizService.deleteQuestion(quizId, id);
         setQuestions(questions.filter(q => q.id !== id));
+        toast.success('Question deleted successfully');
       } catch (err) {
-        setError('Failed to delete question');
+        toast.error('Failed to delete question');
       }
     }
   };
@@ -86,40 +95,39 @@ const QuestionManager = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setError('');
 
     try {
       if (editingId) {
         const updated = await quizService.updateQuestion(quizId, editingId, formData);
         setQuestions(questions.map(q => q.id === editingId ? updated : q));
+        toast.success('Question updated successfully');
       } else {
         const created = await quizService.createQuestion(quizId, formData);
         setQuestions([...questions, created]);
+        toast.success('Question added successfully');
       }
       resetForm();
     } catch (err) {
       if (err.response?.status === 422) {
-        setError('Validation error. Please check your inputs.');
+        toast.error('Validation error. Please check your inputs.');
       } else {
-        setError('Failed to save question');
+        toast.error('Failed to save question');
       }
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleFileSelect = async (e) => {
-    const file = e.target.files[0];
+  const handleFileSelect = async (file) => {
     if (!file) return;
     setImportFile(file);
-    setError('');
     
     try {
       const data = await quizService.previewImportQuestions(quizId, file);
       setImportPreview(data.questions);
       setImportErrors(data.errors || []);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to preview file');
+      toast.error(err.response?.data?.detail || 'Failed to preview file');
       setImportPreview(null);
       setImportErrors([]);
     }
@@ -128,22 +136,20 @@ const QuestionManager = () => {
   const handleImport = async () => {
     if (!importFile) return;
     setImporting(true);
-    setError('');
     try {
       const res = await quizService.importQuestions(quizId, importFile);
       const questionsData = await quizService.getQuestions(quizId);
       setQuestions(questionsData);
       
-      // Update local quiz question count mapping too
       setQuiz({...quiz, question_count: (quiz.question_count || 0) + res.questions_added});
       
       setShowImport(false);
       setImportFile(null);
       setImportPreview(null);
       setImportErrors([]);
-      alert(`Success: ${res.questions_added} questions added.`);
+      toast.success(`Success: ${res.questions_added} questions added.`);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to import questions');
+      toast.error(err.response?.data?.detail || 'Failed to import questions');
     } finally {
       setImporting(false);
     }
@@ -151,8 +157,7 @@ const QuestionManager = () => {
 
   const downloadTemplate = async (type) => {
     try {
-      // Need to use the same api instance to send the auth token
-      const response = await quizService.getQuestions(quizId); // dummy check
+      await quizService.getQuestions(quizId); // dummy check for auth
       const api = (await import('../../services/api')).default;
       const res = await api.get(`/admin/question-template/${type}`, { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([res.data]));
@@ -163,271 +168,253 @@ const QuestionManager = () => {
       link.click();
       link.parentNode.removeChild(link);
     } catch (err) {
-      setError('Failed to download template');
+      toast.error('Failed to download template');
     }
   };
 
-  if (loading) return <Loading />;
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState description={error} />;
 
   return (
-    <div style={{ maxWidth: '900px', margin: '0 auto', padding: '2rem' }}>
-      <button 
-        onClick={() => navigate(`/admin/quizzes/${quizId}`)} 
-        className={styles.btnOutline}
-        style={{ marginBottom: '1.5rem', background: 'transparent', border: 'none', padding: 0 }}
-      >
-        ← Back to Quiz Details
-      </button>
+    <div style={{ maxWidth: '900px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+      <div>
+        <Button 
+          variant="ghost" 
+          onClick={() => navigate(`/admin/quizzes/${quizId}`)} 
+          style={{ padding: 0, color: 'var(--text-muted)', height: 'auto' }}
+        >
+          <MdArrowBack /> Back to Quiz Details
+        </Button>
+      </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>Questions Manager</h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{quiz?.name} <span style={{ opacity: 0.5 }}>({quizId})</span></p>
+          <h2 style={{ fontSize: '24px', fontWeight: 700, margin: 0, marginBottom: 'var(--space-1)' }}>Questions Manager</h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: '14px', margin: 0 }}>
+            {quiz?.name} <Badge variant="pixel" style={{ marginLeft: 'var(--space-2)' }}>{quizId}</Badge>
+          </p>
         </div>
         
         {isPublished ? (
-          <div style={{ background: 'var(--pink-bg)', color: '#be185d', padding: '0.5rem 1rem', borderRadius: 'var(--radius-md)', fontWeight: 600, fontSize: '0.85rem' }}>
-            🔒 Quiz Published (Questions Locked)
-          </div>
+          <Badge variant="danger" style={{ padding: 'var(--space-2) var(--space-4)', fontSize: '14px' }}>
+            <MdLock style={{ marginRight: 'var(--space-1)' }} /> Quiz Published (Questions Locked)
+          </Badge>
         ) : (
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
             {!showForm && !showImport && (
               <>
-                <button onClick={() => setShowImport(true)} className={styles.btnOutline}>
-                  Import CSV / Excel
-                </button>
-                <button onClick={() => setShowForm(true)} className={styles.btn}>
-                  + Add Question
-                </button>
+                <Button variant="outline" onClick={() => setShowImport(true)}>
+                  <MdUploadFile size={18} /> Import CSV / Excel
+                </Button>
+                <Button onClick={() => setShowForm(true)}>
+                  <MdAdd size={18} /> Add Question
+                </Button>
               </>
             )}
           </div>
         )}
       </div>
 
-      {error && <div className={styles.alertError} style={{ marginBottom: '1.5rem' }}>{error}</div>}
-
       {showForm && (
-        <div className={styles.card} style={{ marginBottom: '2.5rem', borderLeft: '4px solid var(--dark-ui)', padding: '2rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-            <h3 style={{ fontSize: '1.2rem', fontWeight: 700, margin: 0 }}>{editingId ? 'Edit Question' : 'Add New Question'}</h3>
-            <button type="button" onClick={resetForm} className={styles.btnOutline} style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}>
-              Cancel
-            </button>
-          </div>
-          <form onSubmit={handleSubmit}>
-            <div className={styles.inputGroup} style={{ marginBottom: '1.5rem' }}>
-              <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Question Text *</label>
-              <textarea 
-                className={styles.input}
-                value={formData.question_text}
-                onChange={e => setFormData({...formData, question_text: e.target.value})}
-                required
-                rows="3"
-                style={{ resize: 'vertical' }}
-              />
-            </div>
-            
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', marginBottom: '1.5rem' }}>
-              <div className={styles.inputGroup} style={{ marginBottom: 0 }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Option A *</label>
-                <input 
-                  type="text" className={styles.input} required
+        <Card style={{ borderTop: '4px solid var(--primary)' }}>
+          <CardHeader style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <CardTitle>{editingId ? 'Edit Question' : 'Add New Question'}</CardTitle>
+            <Button variant="ghost" onClick={resetForm} size="sm">Cancel</Button>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+                <label style={{ fontSize: '14px', fontWeight: 600 }}>Question Text *</label>
+                <textarea 
+                  className="input"
+                  value={formData.question_text}
+                  onChange={e => setFormData({...formData, question_text: e.target.value})}
+                  required
+                  rows="3"
+                  style={{ 
+                    width: '100%', 
+                    borderRadius: 'var(--radius-md)', 
+                    border: '1px solid var(--border)', 
+                    padding: 'var(--space-3)', 
+                    fontFamily: 'var(--font-sans)', 
+                    fontSize: '14px',
+                    resize: 'vertical' 
+                  }}
+                />
+              </div>
+              
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
+                <Input 
+                  label="Option A *" required
                   value={formData.options.A}
                   onChange={e => setFormData({...formData, options: {...formData.options, A: e.target.value}})}
                 />
-              </div>
-              <div className={styles.inputGroup} style={{ marginBottom: 0 }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Option B *</label>
-                <input 
-                  type="text" className={styles.input} required
+                <Input 
+                  label="Option B *" required
                   value={formData.options.B}
                   onChange={e => setFormData({...formData, options: {...formData.options, B: e.target.value}})}
                 />
-              </div>
-              <div className={styles.inputGroup} style={{ marginBottom: 0 }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Option C *</label>
-                <input 
-                  type="text" className={styles.input} required
+                <Input 
+                  label="Option C *" required
                   value={formData.options.C}
                   onChange={e => setFormData({...formData, options: {...formData.options, C: e.target.value}})}
                 />
-              </div>
-              <div className={styles.inputGroup} style={{ marginBottom: 0 }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Option D *</label>
-                <input 
-                  type="text" className={styles.input} required
+                <Input 
+                  label="Option D *" required
                   value={formData.options.D}
                   onChange={e => setFormData({...formData, options: {...formData.options, D: e.target.value}})}
                 />
               </div>
-            </div>
 
-            <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '2rem', padding: '1.5rem', background: 'var(--canvas)', borderRadius: 'var(--radius-md)' }}>
-              <div className={styles.inputGroup} style={{ flex: 1, marginBottom: 0 }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Correct Answer *</label>
-                <select 
-                  className={styles.input}
-                  value={formData.correct_answer}
-                  onChange={e => setFormData({...formData, correct_answer: e.target.value})}
-                  style={{ background: '#fff' }}
-                >
-                  <option value="A">Option A</option>
-                  <option value="B">Option B</option>
-                  <option value="C">Option C</option>
-                  <option value="D">Option D</option>
-                </select>
+              <div style={{ display: 'flex', gap: 'var(--space-4)', padding: 'var(--space-4)', background: 'var(--surface-muted)', borderRadius: 'var(--radius-md)' }}>
+                <div style={{ flex: 1 }}>
+                  <label style={{ fontSize: '14px', fontWeight: 600, display: 'block', marginBottom: 'var(--space-1)' }}>Correct Answer *</label>
+                  <Select 
+                    value={formData.correct_answer}
+                    onChange={e => setFormData({...formData, correct_answer: e.target.value})}
+                    options={[
+                      { value: 'A', label: 'Option A' },
+                      { value: 'B', label: 'Option B' },
+                      { value: 'C', label: 'Option C' },
+                      { value: 'D', label: 'Option D' },
+                    ]}
+                  />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <label style={{ fontSize: '14px', fontWeight: 600, display: 'block', marginBottom: 'var(--space-1)' }}>Marks *</label>
+                  <Input 
+                    type="number" required min="1"
+                    value={formData.marks}
+                    onChange={e => setFormData({...formData, marks: Number(e.target.value)})}
+                  />
+                </div>
               </div>
-              <div className={styles.inputGroup} style={{ flex: 1, marginBottom: 0 }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Marks *</label>
-                <input 
-                  type="number" className={styles.input} required min="1"
-                  value={formData.marks}
-                  onChange={e => setFormData({...formData, marks: Number(e.target.value)})}
-                  style={{ background: '#fff' }}
-                />
-              </div>
-            </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <button type="submit" className={styles.btn} disabled={isSubmitting} style={{ padding: '0.8rem 2rem' }}>
-                {isSubmitting ? 'Saving...' : (editingId ? 'Update Question' : 'Save Question')}
-              </button>
-            </div>
-          </form>
-        </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 'var(--space-2)' }}>
+                <Button type="submit" isLoading={isSubmitting}>
+                  {editingId ? 'Update Question' : 'Save Question'}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       )}
 
       {showImport && !isPublished && (
-        <div className={styles.card} style={{ marginBottom: '2.5rem', borderLeft: '4px solid #059669', padding: '2rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-            <h3 style={{ fontSize: '1.2rem', fontWeight: 700, margin: 0 }}>Bulk Import Questions</h3>
-            <button onClick={() => { setShowImport(false); setImportFile(null); setImportPreview(null); setImportErrors([]); setError(''); }} className={styles.btnOutline} style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}>Close</button>
-          </div>
-          
-          <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem' }}>
-            <button onClick={() => downloadTemplate('csv')} className={styles.btnOutline} style={{ fontSize: '0.85rem' }}>
-              Download CSV Template
-            </button>
-            <button onClick={() => downloadTemplate('xlsx')} className={styles.btnOutline} style={{ fontSize: '0.85rem' }}>
-              Download Excel Template
-            </button>
-          </div>
-          
-          <div style={{ 
-            border: '2px dashed var(--border-hover)', 
-            padding: '3rem 2rem', 
-            textAlign: 'center', 
-            borderRadius: 'var(--radius-lg)', 
-            marginBottom: '1.5rem', 
-            background: 'var(--surface)',
-            transition: 'all var(--transition)'
-          }}>
-            <input 
-              type="file" 
-              accept=".csv, .xlsx, .xls"
-              onChange={handleFileSelect}
-              style={{ display: 'none' }}
-              id="file-upload"
-            />
-            <label htmlFor="file-upload" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'var(--mint-bg)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', marginBottom: '0.5rem' }}>
-                +
-              </div>
-              <span style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-primary)' }}>Click to select a file</span>
-              <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Supported formats: .csv, .xlsx</span>
-            </label>
-          </div>
-
-          {importFile && (
-            <div style={{ padding: '1rem', background: 'var(--canvas)', borderRadius: 'var(--radius-md)', marginBottom: '1.5rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-              <strong style={{ color: 'var(--text-primary)' }}>Selected file:</strong> {importFile.name}
+        <Card style={{ borderTop: '4px solid var(--success)' }}>
+          <CardHeader style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <CardTitle>Bulk Import Questions</CardTitle>
+            <Button variant="ghost" onClick={() => { setShowImport(false); setImportFile(null); setImportPreview(null); setImportErrors([]); }} size="sm">Close</Button>
+          </CardHeader>
+          <CardContent>
+            <div style={{ display: 'flex', gap: 'var(--space-3)', marginBottom: 'var(--space-5)' }}>
+              <Button variant="outline" size="sm" onClick={() => downloadTemplate('csv')}>
+                <MdDownload size={16} /> Download CSV Template
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => downloadTemplate('xlsx')}>
+                <MdDownload size={16} /> Download Excel Template
+              </Button>
             </div>
-          )}
-
-          {importErrors.length > 0 && (
-            <div style={{ background: 'var(--pink-bg)', border: '1px solid rgba(243,141,182,0.4)', color: '#be185d', padding: '1.25rem', borderRadius: 'var(--radius-md)', marginBottom: '1.5rem', maxHeight: '200px', overflowY: 'auto' }}>
-              <h4 style={{ margin: '0 0 0.75rem 0', fontSize: '0.95rem', fontWeight: 700 }}>Validation Issues ({importErrors.length}):</h4>
-              <ul style={{ margin: 0, paddingLeft: '1.5rem', fontSize: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                {importErrors.map((err, i) => <li key={i}>{err}</li>)}
-              </ul>
-              <div style={{ marginTop: '1rem', fontSize: '0.85rem', fontWeight: 600 }}>
-                Please fix these issues and re-upload the file. No questions will be imported.
-              </div>
+            
+            <div style={{ marginBottom: 'var(--space-5)' }}>
+              <FileDropzone onFileSelect={handleFileSelect} />
             </div>
-          )}
 
-          {importPreview && importPreview.length > 0 && importErrors.length === 0 && (
-            <div>
-              <div style={{ background: 'var(--mint-bg)', border: '1px solid rgba(107,224,174,0.4)', color: '#059669', padding: '1rem', borderRadius: 'var(--radius-md)', marginBottom: '1.5rem', fontWeight: 600 }}>
-                ✓ {importPreview.length} valid questions ready for import.
+            {importFile && (
+              <div style={{ padding: 'var(--space-3)', background: 'var(--surface-muted)', borderRadius: 'var(--radius-md)', marginBottom: 'var(--space-5)', fontSize: '14px' }}>
+                <strong>Selected file:</strong> {importFile.name}
               </div>
-              <button 
-                onClick={handleImport} 
-                className={styles.btn} 
-                disabled={importing}
-                style={{ width: '100%', padding: '0.8rem' }}
-              >
-                {importing ? 'Importing...' : `Confirm & Import ${importPreview.length} Questions`}
-              </button>
-            </div>
-          )}
-        </div>
+            )}
+
+            {importErrors.length > 0 && (
+              <div style={{ background: 'var(--danger-muted)', border: '1px solid var(--danger)', color: 'var(--danger)', padding: 'var(--space-4)', borderRadius: 'var(--radius-md)', marginBottom: 'var(--space-5)' }}>
+                <h4 style={{ margin: '0 0 var(--space-2) 0', fontSize: '14px', fontWeight: 700 }}>Validation Issues ({importErrors.length}):</h4>
+                <ul style={{ margin: 0, paddingLeft: 'var(--space-4)', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '200px', overflowY: 'auto' }}>
+                  {importErrors.map((err, i) => <li key={i}>{err}</li>)}
+                </ul>
+                <div style={{ marginTop: 'var(--space-3)', fontSize: '13px', fontWeight: 600 }}>
+                  Please fix these issues and re-upload the file. No questions will be imported.
+                </div>
+              </div>
+            )}
+
+            {importPreview && importPreview.length > 0 && importErrors.length === 0 && (
+              <div>
+                <div style={{ background: 'var(--success-muted)', border: '1px solid var(--success)', color: 'var(--success)', padding: 'var(--space-3)', borderRadius: 'var(--radius-md)', marginBottom: 'var(--space-4)', fontWeight: 600, fontSize: '14px' }}>
+                  ✓ {importPreview.length} valid questions ready for import.
+                </div>
+                <Button 
+                  onClick={handleImport} 
+                  isLoading={importing}
+                  style={{ width: '100%' }}
+                >
+                  Confirm & Import {importPreview.length} Questions
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       )}
 
       <div>
         {questions.length === 0 && !showForm ? (
-          <div className={styles.card} style={{ textAlign: 'center', padding: '4rem 2rem', color: 'var(--text-secondary)' }}>
-            <div style={{ fontSize: '2rem', marginBottom: '1rem', opacity: 0.5 }}>📋</div>
-            <p style={{ fontSize: '1.1rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>No questions added yet</p>
-            <p style={{ fontSize: '0.9rem' }}>Add a question manually or import them from a spreadsheet.</p>
-          </div>
+          <EmptyState 
+            title="No questions added yet"
+            description="Add a question manually or import them from a spreadsheet."
+            icon={MdListAlt}
+          />
         ) : (
-          <div style={{ display: 'grid', gap: '1.25rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
             {questions.map((q, index) => (
-              <div key={q.id} className={styles.card} style={{ padding: '1.5rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.25rem' }}>
-                  <div style={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>
-                    <span style={{ color: 'var(--text-muted)', marginRight: '0.5rem' }}>Q{index + 1}.</span>
-                    {q.question_text}
-                  </div>
-                  {!isPublished && (
-                    <div style={{ display: 'flex', gap: '0.75rem', marginLeft: '1rem' }}>
-                      <button onClick={() => handleEdit(q)} style={{ background: 'var(--canvas)', border: 'none', color: 'var(--text-primary)', cursor: 'pointer', padding: '0.4rem 0.8rem', borderRadius: 'var(--radius-sm)', fontSize: '0.8rem', fontWeight: 600 }}>Edit</button>
-                      <button onClick={() => handleDelete(q.id)} style={{ background: 'var(--pink-bg)', border: 'none', color: '#be185d', cursor: 'pointer', padding: '0.4rem 0.8rem', borderRadius: 'var(--radius-sm)', fontSize: '0.8rem', fontWeight: 600 }}>Delete</button>
+              <Card key={q.id}>
+                <CardContent style={{ padding: 'var(--space-5)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 'var(--space-4)' }}>
+                    <div style={{ fontWeight: 600, fontSize: '16px', color: 'var(--foreground)', lineHeight: 1.5 }}>
+                      <span style={{ color: 'var(--text-muted)', marginRight: 'var(--space-2)' }}>Q{index + 1}.</span>
+                      {q.question_text}
                     </div>
-                  )}
-                </div>
-                
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1.25rem', color: 'var(--text-secondary)' }}>
-                  {['A', 'B', 'C', 'D'].map(opt => {
-                    const isCorrect = q.correct_answer === opt;
-                    return (
-                      <div key={opt} style={{ 
-                        padding: '0.75rem 1rem', 
-                        background: isCorrect ? 'var(--mint-bg)' : 'var(--surface)', 
-                        borderRadius: 'var(--radius-md)', 
-                        border: isCorrect ? '1px solid rgba(107,224,174,0.4)' : '1px solid var(--border)',
-                        color: isCorrect ? '#059669' : 'inherit',
-                        fontWeight: isCorrect ? 600 : 400,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.75rem'
-                      }}>
-                        <span style={{ fontSize: '0.8rem', fontWeight: 700, color: isCorrect ? '#059669' : 'var(--text-muted)' }}>{opt}</span>
-                        {q.options[opt]}
-                        {isCorrect && <span style={{ marginLeft: 'auto', fontSize: '0.75rem' }}>✓</span>}
+                    {!isPublished && (
+                      <div style={{ display: 'flex', gap: 'var(--space-2)', marginLeft: 'var(--space-4)' }}>
+                        <Button variant="secondary" size="sm" onClick={() => handleEdit(q)}>
+                          <MdEdit size={16} /> Edit
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => handleDelete(q.id)} style={{ color: 'var(--danger)' }}>
+                          <MdDelete size={16} />
+                        </Button>
                       </div>
-                    );
-                  })}
-                </div>
-                
-                <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid var(--border)', paddingTop: '1rem', marginTop: '1rem' }}>
-                  <span style={{ background: 'var(--canvas)', padding: '0.3rem 0.8rem', borderRadius: 'var(--radius-pill)', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                    {q.marks} {q.marks === 1 ? 'Mark' : 'Marks'}
-                  </span>
-                </div>
-              </div>
+                    )}
+                  </div>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 'var(--space-3)', marginBottom: 'var(--space-4)' }}>
+                    {['A', 'B', 'C', 'D'].map(opt => {
+                      const isCorrect = q.correct_answer === opt;
+                      return (
+                        <div key={opt} style={{ 
+                          padding: 'var(--space-3)', 
+                          background: isCorrect ? 'var(--success-muted)' : 'var(--surface)', 
+                          borderRadius: 'var(--radius-md)', 
+                          border: isCorrect ? '1px solid var(--success)' : '1px solid var(--border)',
+                          color: isCorrect ? 'var(--success)' : 'var(--foreground)',
+                          fontWeight: isCorrect ? 600 : 400,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 'var(--space-3)'
+                        }}>
+                          <span style={{ fontSize: '13px', fontWeight: 700, color: isCorrect ? 'var(--success)' : 'var(--border-strong)' }}>{opt}</span>
+                          <span style={{ fontSize: '14px' }}>{q.options[opt]}</span>
+                          {isCorrect && <MdCheck style={{ marginLeft: 'auto' }} />}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid var(--border)', paddingTop: 'var(--space-3)' }}>
+                    <Badge variant="default">
+                      {q.marks} {q.marks === 1 ? 'Mark' : 'Marks'}
+                    </Badge>
+                  </div>
+                </CardContent>
+              </Card>
             ))}
           </div>
         )}

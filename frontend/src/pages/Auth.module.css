@@ -1,0 +1,106 @@
+.splitLayout {
+  display: flex;
+  min-height: 100vh;
+  width: 100vw;
+  background-color: var(--background);
+}
+
+.authVisual {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .authVisual {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--foreground);
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-6);
+  }
+}
+
+.formContainer {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+}
+
+.formWrapper {
+  width: 100%;
+  max-width: 400px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: var(--space-8);
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  background-color: var(--primary);
+  border-radius: var(--radius-md);
+  margin: 0 auto var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-foreground);
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--foreground);
+  margin-bottom: var(--space-2);
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  color: var(--border-strong);
+  font-size: 14px;
+}
+
+.glassPanel {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--background);
+}
+
+.glassPanel h2 {
+  font-size: 24px;
+  margin-bottom: var(--space-2);
+}
+
+.glassPanel p {
+  opacity: 0.8;
+  font-size: 14px;
+}
+
+.footerText {
+  text-align: center;
+  margin-top: var(--space-6);
+  font-size: 14px;
+  color: var(--border-strong);
+}
+
+.footerLink {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.footerLink:hover {
+  text-decoration: underline;
+}

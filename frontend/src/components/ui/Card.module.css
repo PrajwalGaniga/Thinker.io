@@ -1,0 +1,47 @@
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: var(--foreground);
+  transition: box-shadow var(--transition-fast), transform var(--transition-fast), border-color var(--transition-fast);
+  overflow: hidden;
+}
+
+.interactive:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-5);
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.description {
+  font-size: 14px;
+  color: var(--border-strong); /* Using as muted text color for now */
+  /* Let's redefine a text-muted if needed, or use opacity */
+  opacity: 0.8;
+}
+
+.content {
+  padding: var(--space-5);
+  padding-top: 0;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  padding: var(--space-5);
+  padding-top: 0;
+}

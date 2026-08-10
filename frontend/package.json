@@ -14,10 +14,20 @@
     "vite": "^8.2.0"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.7.1",
     "axios": "^1.19.0",
+    "clsx": "^2.1.1",
+    "framer-motion": "^13.1.0",
     "html2pdf.js": "^0.14.0",
+    "papaparse": "^5.5.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.2"
+    "react-hook-form": "^7.85.0",
+    "react-icons": "^5.7.0",
+    "react-router-dom": "^7.18.2",
+    "recharts": "^3.10.1",
+    "sonner": "^2.0.8",
+    "xlsx": "^0.18.5",
+    "zod": "^4.4.3"
   }
 }

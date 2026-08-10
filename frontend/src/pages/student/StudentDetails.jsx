@@ -2,7 +2,10 @@ import React, { useState, useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import attemptService from '../../services/attemptService';
-import styles from '../../styles/global.module.css';
+import { Card, CardContent } from '../../components/ui/Card';
+import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
+import { MdArrowBack, MdInfoOutline } from 'react-icons/md';
 
 const StudentDetails = () => {
   const { user } = useContext(AuthContext);
@@ -22,7 +25,6 @@ const StudentDetails = () => {
   const [isStarting, setIsStarting] = useState(false);
 
   useEffect(() => {
-    // Retrieve verified quiz from session storage
     const storedQuiz = sessionStorage.getItem('verifiedQuiz');
     if (!storedQuiz) {
       navigate('/student/quiz');
@@ -45,11 +47,7 @@ const StudentDetails = () => {
     
     try {
       const data = await attemptService.startAttempt(quizDetails.quiz_id, formData);
-      
-      // Clear the verify payload
       sessionStorage.removeItem('verifiedQuiz');
-      
-      // Navigate to the exam
       navigate(`/student/exam/${data.attempt_id}`);
     } catch (err) {
       if (err.response?.status === 409) {
@@ -66,117 +64,100 @@ const StudentDetails = () => {
   if (!quizDetails) return null;
 
   return (
-    <div className={styles.pageContainer} style={{ maxWidth: '600px' }}>
-      <button 
-        onClick={() => navigate('/student/quiz')} 
-        style={{ background: 'none', border: 'none', color: '#0070f3', marginBottom: '1rem', cursor: 'pointer', padding: 0 }}
-      >
-        ← Back to Quiz Verification
-      </button>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: '600px', margin: '0 auto', gap: 'var(--space-6)' }}>
+      <div style={{ alignSelf: 'flex-start' }}>
+        <Button 
+          variant="ghost" 
+          onClick={() => navigate('/student/quiz')} 
+          style={{ padding: 0, color: 'var(--text-muted)', height: 'auto' }}
+        >
+          <MdArrowBack /> Back to Quiz Verification
+        </Button>
+      </div>
 
-      <div className={styles.card}>
-        <h2 style={{ marginBottom: '0.5rem' }}>Student Details</h2>
-        <p style={{ color: '#666', marginBottom: '2rem' }}>Please confirm your details before starting the exam.</p>
-        
-        {error && <div className={styles.alertError}>{error}</div>}
+      <Card style={{ width: '100%', borderTop: '4px solid var(--accent)' }}>
+        <CardContent style={{ padding: 'var(--space-6)' }}>
+          <h2 style={{ fontSize: '24px', fontWeight: 700, marginBottom: 'var(--space-1)' }}>Student Details</h2>
+          <p style={{ color: 'var(--text-muted)', marginBottom: 'var(--space-6)' }}>Please confirm your details before starting the exam.</p>
+          
+          {error && <div style={{ color: 'var(--danger)', padding: 'var(--space-3)', backgroundColor: 'var(--danger-muted)', borderRadius: 'var(--radius-md)', marginBottom: 'var(--space-4)', fontSize: '14px' }}>{error}</div>}
 
-        <div style={{ backgroundColor: '#f5f5f5', padding: '1rem', borderRadius: '6px', marginBottom: '2rem' }}>
-          <div style={{ display: 'flex', marginBottom: '0.5rem' }}>
-            <div style={{ width: '100px', color: '#666', fontWeight: '500' }}>Name:</div>
-            <div>{user?.name}</div>
+          <div style={{ backgroundColor: 'var(--surface-muted)', padding: 'var(--space-4)', borderRadius: 'var(--radius-md)', marginBottom: 'var(--space-6)', border: '1px solid var(--border)' }}>
+            <div style={{ display: 'flex', marginBottom: 'var(--space-2)' }}>
+              <div style={{ width: '100px', color: 'var(--text-muted)', fontWeight: '600', fontSize: '14px' }}>Name:</div>
+              <div style={{ fontWeight: '500', fontSize: '14px' }}>{user?.name}</div>
+            </div>
+            <div style={{ display: 'flex' }}>
+              <div style={{ width: '100px', color: 'var(--text-muted)', fontWeight: '600', fontSize: '14px' }}>Email:</div>
+              <div style={{ fontWeight: '500', fontSize: '14px' }}>{user?.email}</div>
+            </div>
           </div>
-          <div style={{ display: 'flex' }}>
-            <div style={{ width: '100px', color: '#666', fontWeight: '500' }}>Email:</div>
-            <div>{user?.email}</div>
-          </div>
-        </div>
 
-        <form onSubmit={handleStartExam}>
-          <div className={styles.inputGroup}>
-            <label>Roll Number *</label>
-            <input 
-              type="text" 
+          <form onSubmit={handleStartExam} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+            <Input 
+              label="Roll Number *"
               name="roll_number"
-              className={styles.input} 
               value={formData.roll_number}
               onChange={handleChange}
               required 
             />
-          </div>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            <div className={styles.inputGroup}>
-              <label>Class *</label>
-              <input 
-                type="text" 
+            
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
+              <Input 
+                label="Class *"
                 name="class_name"
-                className={styles.input} 
                 value={formData.class_name}
                 onChange={handleChange}
                 required 
               />
-            </div>
-            <div className={styles.inputGroup}>
-              <label>College Name *</label>
-              <input 
-                type="text" 
+              <Input 
+                label="College Name *"
                 name="college_name"
-                className={styles.input} 
                 value={formData.college_name}
                 onChange={handleChange}
                 required 
               />
             </div>
-          </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            <div className={styles.inputGroup}>
-              <label>Department</label>
-              <input 
-                type="text" 
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
+              <Input 
+                label="Department"
                 name="department"
-                className={styles.input} 
                 value={formData.department}
                 onChange={handleChange}
               />
-            </div>
-            <div className={styles.inputGroup}>
-              <label>Section</label>
-              <input 
-                type="text" 
+              <Input 
+                label="Section"
                 name="section"
-                className={styles.input} 
                 value={formData.section}
                 onChange={handleChange}
               />
             </div>
-          </div>
-          
-          <div className={styles.inputGroup} style={{ marginBottom: '2rem' }}>
-            <label>Trainer / Test Given By</label>
-            <input 
-              type="text" 
+            
+            <Input 
+              label="Trainer / Test Given By"
               name="trainer_name"
-              className={styles.input} 
               value={formData.trainer_name}
               onChange={handleChange}
             />
-          </div>
 
-          <div style={{ padding: '1rem', backgroundColor: '#e6f7ff', border: '1px solid #91d5ff', borderRadius: '4px', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
-            <strong>Important:</strong> Once you click Start Exam, the timer will begin. You cannot pause or restart the exam.
-          </div>
+            <div style={{ display: 'flex', gap: 'var(--space-3)', padding: 'var(--space-4)', backgroundColor: 'var(--info-muted)', border: '1px solid rgba(59, 130, 246, 0.3)', borderRadius: 'var(--radius-md)', margin: 'var(--space-4) 0', color: 'var(--info)' }}>
+              <MdInfoOutline size={20} style={{ flexShrink: 0 }} />
+              <div style={{ fontSize: '13px', lineHeight: 1.5 }}>
+                <strong style={{ fontWeight: 700 }}>Important:</strong> Once you click Start Exam, the timer will begin. You cannot pause or restart the exam. Full screen and anti-cheat tracking will be active.
+              </div>
+            </div>
 
-          <button 
-            type="submit" 
-            className={styles.btn} 
-            style={{ width: '100%', fontSize: '1.1rem', padding: '0.8rem' }}
-            disabled={isStarting}
-          >
-            {isStarting ? 'Starting Exam...' : 'Start Exam'}
-          </button>
-        </form>
-      </div>
+            <Button 
+              type="submit" 
+              isLoading={isStarting}
+              style={{ width: '100%', height: '48px', fontSize: '16px' }}
+            >
+              Start Exam
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 };
