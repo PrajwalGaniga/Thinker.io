@@ -1,0 +1,212 @@
+UI REFERENCE — VISUAL DESIGN SPECIFICATION
+
+OVERALL STYLE
+- Premium modern SaaS dashboard.
+- Light, minimal, clean, polished, spacious.
+- Corporate analytics UI combined with subtle futuristic AI styling.
+- Soft surfaces, rounded cards, restrained typography, pastel data colors, and one vivid futuristic visual area.
+- Avoid clutter, heavy borders, excessive shadows, sharp corners, and overly saturated normal UI colors.
+
+PAGE LAYOUT
+- Full-page warm/cool off-white background.
+- Fixed left sidebar around 180px wide on desktop.
+- Main content fills remaining width.
+- Compact top header followed by responsive dashboard grid.
+- Use CSS Grid/Flexbox.
+- Desktop: asymmetric multi-column card layout.
+- Tablet: 2-column layout.
+- Mobile: single-column stacked cards; sidebar can collapse.
+- Maintain consistent alignment.
+- Dashboard gaps approximately 8–12px.
+
+SIDEBAR
+- Floating white/light panel with rounded outer corners, approximately 18–22px radius.
+- Internal padding around 18–20px.
+- Small logo/icon and medium-weight wordmark at top.
+- Search field: 32–35px height, pale gray background, subtle border, 16–18px radius, small search icon, optional dark shortcut capsule.
+- Navigation divided into subtle groups using spacing and small muted labels.
+- Navigation rows: 32–38px height, 10–12px horizontal padding, 10–12px radius, 15–17px outline icons, 11–13px text.
+- Active navigation: dark charcoal background with white/light icon and text.
+- Inactive navigation: transparent, muted dark-gray text, outline icons.
+- Optional notification badge: tiny pink rounded pill.
+- Bottom promotional card: dark charcoal/black, 15–18px radius, compact text, outlined secondary button, light filled primary button.
+
+HEADER
+- Large page heading aligned left, approximately 18–21px, semibold.
+- Right side: overlapping circular avatars, small count badge, utility icons, compact profile capsule.
+- Avatars approximately 24–28px, circular, slightly overlapping.
+- Profile capsule contains circular avatar, small primary text, smaller muted secondary text.
+- Header should remain lightweight and vertically centered.
+
+CARD SYSTEM
+- White or near-white surfaces.
+- 16–18px corner radius.
+- 14–18px internal padding.
+- Minimal/invisible borders.
+- Very soft low-opacity shadows.
+- Depth comes mainly from surface contrast, spacing, and rounded geometry.
+
+TOP METRIC CARDS
+- Compact white cards.
+- Hierarchy: small label → large metric → small contextual comparison.
+- Main metric approximately 21–25px, semibold/bold.
+- Labels 11–12px.
+- Supporting text 8–10px.
+- Positive indicators: pale mint/green pills.
+- Negative indicators: pale pink/red pills.
+- Status pills approximately 6–8px radius.
+
+SECONDARY PERFORMANCE CARD
+- Wide horizontal card.
+- Header with small contextual information and compact dropdown.
+- Multiple metric blocks aligned horizontally.
+- Generous whitespace.
+- Horizontal visual bars/indicators.
+- Bars approximately 7–9px radius.
+- Use dark neutral, mint green, and pink fills.
+- Avoid heavy borders and axes.
+
+ANALYTICS CARD
+- Large card occupying significant dashboard area.
+- Header with medium title, small muted description, compact rounded dropdown.
+- Main chart uses soft pastel green/mint bars.
+- Bars have rounded upper corners.
+- Vary height and opacity.
+- Selected/current bar can use diagonal stripe texture rather than a stronger color.
+- Very light gridlines.
+- Small muted chart labels.
+- Optional dark tooltip with white text, 7–9px radius, subtle shadow, small typography.
+
+COMPARISON CHART
+- White rounded card with title, muted description, and compact dropdown.
+- Horizontal rounded bars.
+- Pastel mint/green and pastel pink.
+- Thin low-contrast gridlines.
+- Minimal axes and labels.
+- Rounded bar ends around 6–8px radius.
+- Optional dark floating tooltip.
+
+FUTURISTIC AI VISUAL CARD
+- Strongest visual focal point.
+- Same 18–20px radius as other cards.
+- Vivid layered gradient: deep navy/blue, teal, emerald, cyan, magenta/purple.
+- Abstract futuristic AI/glowing spherical visual.
+- Use radial glow, soft bloom, cyan/green illumination, subtle particles, and translucent graphical elements.
+- Floating labels use glassmorphism: translucent white background, 10–20% opacity, subtle light border, blur, pill geometry, light text.
+- Include small circular light action button with dark icon/arrow.
+- Bottom overlay: translucent white/gray, roughly 15–25% opacity, backdrop blur, thin semi-transparent border, large rounded corners.
+- Keep this card visually richer than the rest.
+
+TYPOGRAPHY
+- Preferred: Inter, SF Pro, Geist, or similar modern UI sans-serif.
+- Clean, compact, highly readable.
+- Page heading: 18–21px / 500–600.
+- Card title: 13–15px / 500–600.
+- Main metric: 21–25px / 600–700.
+- Body/subtitle: 9–11px / 400.
+- Navigation: 11–13px / 400–500.
+- Tiny labels: 8–10px / 400–500.
+- Chart labels: 8–10px / 400.
+- Tooltip: 9–11px / 500–600.
+- Line height approximately 1.2–1.4.
+- Use weight more than excessive size changes to establish hierarchy.
+
+COLOR SYSTEM
+- Canvas: approximately #F5F6F4.
+- Card surface: approximately #FFFFFF.
+- Primary text: approximately #171A19.
+- Secondary text: approximately #737976.
+- Muted text: approximately #A3A8A5.
+- Dark UI: approximately #222625.
+- Mint/green: approximately #6BE0AE, #8BE7C1, #A8EBCB.
+- Pink: approximately #F38DB6, #F7A8C7.
+- Futuristic area: deep navy + teal + emerald + cyan + magenta/purple.
+- Keep normal UI colors soft and pastel.
+- Reserve strong saturation for the futuristic visual.
+
+BORDERS
+- Most cards have no obvious border.
+- If needed, use 1px extremely low-contrast borders.
+- Glass elements can use 1px semi-transparent white borders.
+- Avoid dark outlines around cards.
+
+CORNER RADIUS
+- Small controls: 8–10px.
+- Navigation: 10–12px.
+- Cards: 16–18px.
+- Large visual card: 18–20px.
+- Pills: 999px.
+- Circular controls: 50%.
+
+SPACING
+- Use approximately 4px-based spacing: 4, 8, 12, 16, 20, 24, 32px.
+- Card padding: 14–18px.
+- Dashboard gap: 8–12px.
+- Sidebar horizontal padding: 18–20px.
+- Maintain generous whitespace between headings, metadata, and visualizations.
+
+ICONS
+- Minimal outline icon style.
+- Consistent icon family.
+- Approximately 15–17px.
+- Stroke around 1.5–2px.
+- Mostly monochrome.
+- Active navigation icons become white/light.
+- Avoid oversized decorative icons in standard UI.
+
+SHADOWS
+- Very subtle: 0–4px vertical offset, 8–15px blur, approximately 3–7% opacity.
+- Avoid strong black shadows.
+- Futuristic card may use stronger glow/bloom as part of its artwork.
+
+GLASSMORPHISM
+- Use only in selected futuristic elements.
+- Background approximately rgba(255,255,255,0.10–0.25).
+- Thin semi-transparent white border.
+- Backdrop blur.
+- Rounded corners.
+- Preserve visibility of the colorful background through the glass.
+
+DATA VISUALIZATION
+- Favor soft rounded bars and simple charts.
+- Avoid heavy chart borders.
+- Use subtle gridlines.
+- Keep labels small and muted.
+- Use pastel colors for normal data.
+- Highlight selected information using texture, opacity, or dark tooltips.
+- Avoid excessive legends and visual noise.
+
+BUTTONS / CONTROLS
+- Compact rounded/pill geometry.
+- Dropdowns look like small light capsules.
+- Primary actions can be dark or white filled surfaces depending on context.
+- Secondary actions can be transparent/outlined.
+- Avoid oversized buttons.
+
+DESIGN LANGUAGE
+- Modern
+- Minimal
+- Premium
+- SaaS
+- Clean
+- Soft UI
+- Light theme
+- Subtle futuristic/AI influence
+- Spacious but information-dense
+- Professional rather than playful
+
+IMPORTANT VISUAL PRINCIPLES
+1. Use an off-white page background instead of pure white.
+2. Use white rounded cards to create hierarchy.
+3. Keep borders extremely subtle.
+4. Use very soft shadows.
+5. Use dark charcoal for important navigation/controls.
+6. Use pastel green and pink for analytics.
+7. Keep typography small, clean, and hierarchy-driven.
+8. Use consistent rounded geometry throughout.
+9. Keep icons minimal and consistent.
+10. Use one vivid futuristic AI card as the major visual contrast.
+11. Use glassmorphism only for selected futuristic overlays.
+12. Maintain strong alignment and consistent spacing.
+13. Avoid visual clutter.
+14. The interface should feel polished, calm, modern, and premium.

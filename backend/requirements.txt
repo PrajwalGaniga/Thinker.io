@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+motor
+pydantic-settings
+python-dotenv
+python-jose
+bcrypt==4.0.1
+email-validator
+pytest
+pytest-asyncio
+httpx
+pandas
+openpyxl
+python-multipart
