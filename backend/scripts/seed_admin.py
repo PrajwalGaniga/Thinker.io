@@ -15,8 +15,8 @@ from app.core.config import settings
 from app.core.database import connect_to_mongo, close_mongo_connection, get_db
 from app.core.security import hash_password
 
-SUPERADMIN_EMAIL = "prajwalganiga06@gmail.com"
-SUPERADMIN_PASSWORD = "prajwal@2026"
+SUPERADMIN_EMAIL = os.getenv("SUPERADMIN_EMAIL", "prajwalganiga06@gmail.com")
+SUPERADMIN_PASSWORD = os.getenv("SUPERADMIN_PASSWORD", "changeme_in_production")
 SUPERADMIN_NAME = "Super Admin"
 
 async def seed():
