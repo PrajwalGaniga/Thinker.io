@@ -9,9 +9,15 @@ from app.routes import auth, quizzes, questions, student_exam, superadmin
 app = FastAPI(title="MCQ Examination System", version="1.0.0")
 
 # CORS Configuration for React frontend
+origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://thinker-io.vercel.app",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # Update this to the frontend URL in production
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
