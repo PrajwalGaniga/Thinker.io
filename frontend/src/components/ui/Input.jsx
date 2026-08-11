@@ -2,9 +2,10 @@ import React, { forwardRef } from 'react';
 import clsx from 'clsx';
 import styles from './Input.module.css';
 
-const Input = forwardRef(({ className, type = 'text', error, ...props }, ref) => {
+const Input = forwardRef(({ className, type = 'text', label, error, ...props }, ref) => {
   return (
     <div className={styles.inputWrapper}>
+      {label && <Label>{label}</Label>}
       <input
         type={type}
         className={clsx(

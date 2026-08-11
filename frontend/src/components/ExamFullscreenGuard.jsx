@@ -34,10 +34,10 @@ const ExamFullscreenGuard = ({ onEnterFullscreen }) => {
         
         <button 
           className={styles.btn} 
-          style={{ width: '100%', fontSize: '1.1rem', padding: '1rem' }}
+          style={{ width: '100%', fontSize: '1.2rem', padding: '1rem', color: '#fff', backgroundColor: 'var(--accent)', fontWeight: 'bold' }}
           onClick={requestFullscreen}
         >
-          Enter Fullscreen & Start Exam
+          ⛶ Start Quiz in Full Screen Mode
         </button>
       </div>
     </div>

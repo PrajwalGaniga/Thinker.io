@@ -97,6 +97,7 @@ const StudentDetails = () => {
             <Input 
               label="Roll Number *"
               name="roll_number"
+              placeholder="Enter your roll number"
               value={formData.roll_number}
               onChange={handleChange}
               required 
@@ -106,6 +107,7 @@ const StudentDetails = () => {
               <Input 
                 label="Class *"
                 name="class_name"
+                placeholder="e.g. CSE-A"
                 value={formData.class_name}
                 onChange={handleChange}
                 required 
@@ -113,6 +115,7 @@ const StudentDetails = () => {
               <Input 
                 label="College Name *"
                 name="college_name"
+                placeholder="Enter your college name"
                 value={formData.college_name}
                 onChange={handleChange}
                 required 
@@ -123,12 +126,14 @@ const StudentDetails = () => {
               <Input 
                 label="Department"
                 name="department"
+                placeholder="e.g. Computer Science (optional)"
                 value={formData.department}
                 onChange={handleChange}
               />
               <Input 
                 label="Section"
                 name="section"
+                placeholder="e.g. A (optional)"
                 value={formData.section}
                 onChange={handleChange}
               />
@@ -137,6 +142,7 @@ const StudentDetails = () => {
             <Input 
               label="Trainer / Test Given By"
               name="trainer_name"
+              placeholder="Enter trainer or test name (optional)"
               value={formData.trainer_name}
               onChange={handleChange}
             />

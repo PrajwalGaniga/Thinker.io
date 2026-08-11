@@ -1,0 +1,51 @@
+questions,optionA,optionB,optionC,optionD,CorrectAnswer,score
+What type of data are CNNs primarily designed to process?,Sequential text data,Grid-structured data like images,Tabular data,Random noise,B,1
+What is a Filter/Kernel in a CNN?,The final output layer,A small grid of numbers that slides across the image detecting patterns,A technique to shrink the feature map,A type of activation function,B,1
+What does Max Pooling do?,Increases image resolution,Shrinks the feature map by keeping the maximum value in each region,Adds more learnable parameters,Converts the image to grayscale,B,1
+What is the purpose of the Flatten layer in a CNN?,To reduce the number of filters,To lay out the final feature grid as a single long list of numbers,To increase image size,To generate new images,B,1
+What kind of data are RNNs designed for?,Grid-structured data,Sequential/ordered data,Random noise,Static images,B,1
+What does an RNN maintain to remember previous inputs?,Cell state,Hidden state,Feature map,Discriminator,B,1
+How many gates does an LSTM have?,1,2,3,4,C,1
+How many gates does a GRU have?,1,2,3,4,B,1
+What common problem does a plain RNN suffer from over long sequences?,Mode collapse,Overfitting only,Vanishing/exploding gradient problem,Minimax game imbalance,C,1
+What is the role of the Generator in a GAN?,Classify data as real or fake,Produce new data resembling real training data starting from random noise,Shrink feature maps,Store conversation history,B,1
+What is the role of the Discriminator in a GAN?,Generate new images,Classify input as real or fake,Chunk documents,Manage memory,B,1
+GANs are best described as which type of model?,Discriminative,Generative,Regressive,Sequential,B,1
+"What is ""mode collapse"" in GAN training?",When the discriminator wins every round,When the generator produces one convincing fake repeatedly instead of diverse outputs,When gradients vanish,When two gates merge,B,1
+"During inference, what happens to a model's weights?",They are permanently updated,They remain untouched,They are deleted,They are retrained from scratch,B,1
+What best describes fine-tuning?,Simply calling the model via an API,Continuing training on a task-specific dataset changing the model's weights,Only changing the prompt,Shrinking a feature map,B,1
+Every chatbot reply or API call to an LLM is an example of:,Fine-tuning,Inference,Pooling,Chunking,B,1
+An LLM is best described as:,A rule-based expert system,A large transformer- based model pretrained on massive text,A single-layer dense network,A type of vector database,B,1
+"In zero-shot prompting, how many examples are given to the model?",Zero,One,Multiple,Unlimited,A,1
+What does RAG stand for?,Random Access Generation,Retrieval-Augmented Generation,Recursive Answer Generation,Ranked Attention Gate,B,1
+Why is RAG used?,To reduce the size of an LLM,To ground responses in private or recently updated data external to the model,To speed up image processing,To replace prompt engineering entirely,B,1
+What is the correct order of the document prep pipeline for RAG?,Embed → Chunk → Load → Store,Load → Chunk → Embed → Store,Store → Load → Chunk → Embed,Chunk → Load → Store → Embed,B,1
+What is a Vector Database used for?,Storing and querying relational tables,Storing/searching high-dimensional embeddings via similarity search,Running Docker containers,Managing CI/CD pipelines,B,1
+"What is an AI ""hallucination""?",A model refusing to answer,A model producing factual errors or fabricated statements that sound authoritative,A model that only uses retrieved context,A model with no training data,B,1
+What is a Prompt Template in LangChain?,A fixed unchangeable prompt,A reusable prompt structure with fillable placeholders,A vector database,A Docker instruction,B,1
+"What does a LangChain ""Chain"" represent?",A dynamic decision-maker choosing tools at runtime,A linked,fixed sequence of steps like prompt → model → parse output,A type of GAN,B,1
+Which LangChain component stores conversation history across turns?,Retriever,Memory,Text Splitter,Document Loader,B,1
+What is LCEL in LangChain?,A vector database,LangChain Expression Language which links steps using the pipe operator,A Docker command,A GAN training technique,B,1
+What is a Docker Image?,A running instance of a container,A read-only blueprint/template used to build containers,A YAML config file,A CI/CD pipeline,B,1
+What is a Docker Container?,A read-only template,A running (or stopped) instance of an image,A vector database,A build-time instruction,B,1
+Which Dockerfile instruction sets the base image?,WORKDIR,FROM,COPY,CMD,B,1
+Which command lists all running containers?,docker images,docker ps,docker build,docker rmi,B,1
+Which Dockerfile instruction executes a command at build time?,CMD,ENTRYPOINT,RUN,EXPOSE,C,1
+What does CI stand for?,Continuous Iteration,Continuous Integration,Container Integration,Code Inspection,B,1
+"In a typical CI/CD pipeline, which stage comes right after ""Build""?",Deploy,Test,Source,Approval,B,1
+What is commonly used to define CI/CD pipeline behavior?,A YAML config file,A Dockerfile only,A vector database,A prompt template,A,1
+Why can't a plain dense network process images as effectively as a CNN?,Dense networks are always slower,Dense networks treat every pixel independently and ignore spatial relationships,Dense networks cannot handle color images,Dense networks require pooling layers,B,1
+Why might a GRU be preferred over an LSTM in some cases?,GRU always produces higher accuracy,GRU has fewer parameters and trains faster with performance often comparable to LSTM,GRU has three gates instead of two,GRU eliminates the need for hidden states,B,1
+"Why is GAN training described as a ""minimax game"" rather than simple loss minimization?",Because only the generator has a loss function,Because two networks with competing objectives are trained against each other simultaneously,Because the discriminator is discarded after training,Because it uses pooling layers,B,1
+A company wants its chatbot to reflect newly hired employee details without retraining the model. Which approach fits best?,Fine-tuning,RAG,GAN training,Pooling,B,1
+Which prompting technique explicitly provides multiple input-output examples to steer format and tone?,Zero-shot,One-shot,Few-shot,Task decomposition,C,1
+What is the key difference between RAG and fine-tuning regarding model weights?,Both change model weights,RAG changes weights fine-tuning does not,RAG does not change model weights; fine-tuning does,Neither changes weights,C,1
+What is the main distinction between a Chain and an Agent in LangChain?,A Chain uses vector databases while an Agent does not,A Chain follows a fixed sequence; an Agent dynamically decides the next action/tool,An Agent cannot use tools,A Chain is only used for image generation,B,1
+"If a container is removed, what happens to the image it was created from?",The image is also deleted automatically,The image still exists and can be used to create new containers,The image becomes a container,The image is converted into a Dockerfile,B,1
+Why might a developer use ENTRYPOINT instead of CMD?,ENTRYPOINT executes at build time,ENTRYPOINT sets a fixed startup command that isn't easily overridden,ENTRYPOINT is used only for pulling images,ENTRYPOINT replaces the need for a Dockerfile,B,1
+What is the key difference between Continuous Delivery and Continuous Deployment?,Delivery requires no automation at all,Deployment requires manual approval Delivery does not,Delivery is automated up to a manual approval step; Deployment is fully automated with no manual gate,There is no real difference between them,C,1
+Why are Transformers considered a major shift away from RNN/LSTM/GRU architectures?,They introduce more gates than LSTM,They process the entire sequence at once without a step-by-step hidden state enabling parallelization,They require smaller cell states,They can only be used for images,B,1
+"A GAN's discriminator loss stays low and stable early in training, but the generator's outputs are all nearly identical to each other. What problem does this scenario most likely describe?",Vanishing gradients,Mode collapse,Underfitting,Chunking failure,B,1
+"A RAG-based assistant's LLM reasons well, but its final answers are consistently wrong. On inspection, the retrieved chunks are irrelevant to the query. What is the most likely root cause?",The LLM's pretrained knowledge is outdated,A problem in the retrieval or chunking stage of the pipeline,The model needs fine-tuning,The prompt lacks a role definition,B,1
+Which sequence correctly reflects how LangChain standardizes the RAG pipeline into reusable components?,Retriever → Splitter → Loader → Vector Store → Embeddings → LLM,Loader → Splitter → Embeddings → Vector Store → Retriever → LLM,Embeddings → Loader → Retriever → Splitter → Vector Store → LLM,LLM → Retriever → Loader → Splitter → Embeddings → Vector Store,B,1
+"You want users to be able to override a container's default startup command from the command line, while still having a documented default that runs normally. Which Dockerfile instruction fits this need?",ENTRYPOINT,RUN,CMD,WORKDIR,C,1
