@@ -1,5 +1,6 @@
 from datetime import datetime, timezone, timedelta
 from bson import ObjectId
+import random
 from fastapi import HTTPException, status
 from app.core.database import get_db
 from app.schemas.attempt import (
@@ -96,11 +97,17 @@ async def start_quiz(quiz_code: str, request: StartQuizRequest, current_user: di
         trainer_name=request.trainer_name
     )
     
+    question_cursor = db.questions.find({"quiz_id": quiz_code}, {"_id": 1})
+    quiz_questions = await question_cursor.to_list(length=None)
+    question_order = [str(q["_id"]) for q in quiz_questions]
+    random.shuffle(question_order)
+    
     new_attempt = {
         "student_id": student_id,
         "quiz_id": quiz_code,
         "student_snapshot": student_snapshot.model_dump(),
         "status": "in_progress",
+        "question_order": question_order,
         "malpractice_count": 0,
         "max_malpractice_count": 3,
         "malpractice_status": "normal",
@@ -240,8 +247,20 @@ async def get_attempt_questions(attempt_id: str, student_id: str):
     attempt = await _get_and_verify_attempt(attempt_id, student_id)
     
     db = get_db()
-    cursor = db.questions.find({"quiz_id": attempt["quiz_id"]}).sort("question_number", 1)
+    cursor = db.questions.find({"quiz_id": attempt["quiz_id"]})
     questions = await cursor.to_list(length=None)
+    
+    question_order = attempt.get("question_order")
+    if question_order:
+        question_dict = {str(q["_id"]): q for q in questions}
+        ordered_questions = [question_dict[qid] for qid in question_order if qid in question_dict]
+        existing_ids = set(question_order)
+        for q in questions:
+            if str(q["_id"]) not in existing_ids:
+                ordered_questions.append(q)
+        questions = ordered_questions
+    else:
+        questions.sort(key=lambda x: x.get("question_number", 0))
     
     responses = []
     for q in questions:
@@ -601,12 +620,18 @@ async def admin_restart_attempt(attempt_id: str, request: AdminRestartRequest, s
     started_at = datetime.now(timezone.utc)
     expires_at = started_at + timedelta(minutes=quiz["duration_minutes"])
     
+    question_cursor = db.questions.find({"quiz_id": attempt["quiz_id"]}, {"_id": 1})
+    quiz_questions = await question_cursor.to_list(length=None)
+    question_order = [str(q["_id"]) for q in quiz_questions]
+    random.shuffle(question_order)
+    
     new_attempt = {
         "student_id": student_id,
         "quiz_id": attempt["quiz_id"],
         "student_snapshot": attempt["student_snapshot"],
         "parent_attempt_id": attempt_id,
         "status": "in_progress",
+        "question_order": question_order,
         "malpractice_count": 0,
         "max_malpractice_count": 3,
         "malpractice_status": "normal",

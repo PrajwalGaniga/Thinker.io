@@ -269,3 +269,47 @@ def test_19_mongodb_verification():
     assert db.attempts.count_documents({}) >= 2
     assert db.answers.count_documents({}) >= 1
     mongo_client.close()
+
+def test_20_question_shuffling(client):
+    # Create a quiz with 20 questions
+    resp = client.post("/api/admin/quizzes", headers={"Authorization": f"Bearer {admin_token}"}, json={
+        "name": "Shuffling Quiz", "subject": "CS", "duration_minutes": 60, "pass_percentage": 50
+    })
+    shuffle_quiz_code = resp.json()["quiz"]["quiz_id"]
+    
+    for i in range(20):
+        client.post(f"/api/admin/quizzes/{shuffle_quiz_code}/questions", headers={"Authorization": f"Bearer {admin_token}"}, json={
+            "question_text": f"Q{i}", "options": {"A": "1", "B": "2", "C": "3", "D": "4"}, "correct_answer": "A", "marks": 1
+        })
+    client.patch(f"/api/admin/quizzes/{shuffle_quiz_code}/publish", headers={"Authorization": f"Bearer {admin_token}"})
+    
+    orders = []
+    
+    for i in range(5):
+        client.post("/api/auth/register", json={
+            "name": f"Student {i}", "email": f"student{i}@test.com", "password": "password123"
+        })
+        resp = client.post("/api/auth/login", json={"email": f"student{i}@test.com", "password": "password123"})
+        tok = resp.json()["access_token"]
+        
+        resp2 = client.post(f"/api/student/quizzes/{shuffle_quiz_code}/start", headers={"Authorization": f"Bearer {tok}"}, json={
+            "roll_number": f"R{i}", "class_name": "CS", "college_name": "ABC"
+        })
+        att_id = resp2.json()["attempt_id"]
+        
+        resp3 = client.get(f"/api/student/attempts/{att_id}/questions", headers={"Authorization": f"Bearer {tok}"})
+        questions = resp3.json()
+        
+        order = [q["id"] for q in questions]
+        orders.append(order)
+        print(f"\nStudent {i} Question Order:")
+        for idx, qid in enumerate(order):
+            print(f"  {idx + 1}. {qid}")
+        
+        # Test refreshing keeps same order
+        resp4 = client.get(f"/api/student/attempts/{att_id}/questions", headers={"Authorization": f"Bearer {tok}"})
+        assert [q["id"] for q in resp4.json()] == order
+        
+    # Check that at least two orders are different (probability of all being same for 20 questions is ~0)
+    unique_orders = set(tuple(o) for o in orders)
+    assert len(unique_orders) > 1

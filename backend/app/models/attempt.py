@@ -23,6 +23,8 @@ class AttemptModel(BaseModel):
     
     status: str = "in_progress" # in_progress, submitted, auto_submitted, locked
     
+    question_order: Optional[list[str]] = None
+    
     started_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     expires_at: datetime
     submitted_at: Optional[datetime] = None
